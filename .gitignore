@@ -10,6 +10,7 @@ keystore.properties
 # Built files
 **/build/
 .gradle/
+.kotlin/
 build/
 
 # Local configuration

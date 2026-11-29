@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.1.9] - 2026-11-29
+
+### Deutsch
+- **Unabhängige, Frame-gesteuerte Scroll-Animation auf der Welle:** Compose-eigene Scroll-Animationen (`animateScrollToItem` / `animateScrollBy`) werden von Android auf `0 ms` verkürzt, sobald die System-Animationsdauer deaktiviert oder reduziert ist. Die Buchstaben-Scroll-Animation nutzt jetzt direkt `withFrameNanos` + `SystemClock.uptimeMillis()` und gleitet dadurch auf jedem Gerät sichtbar weich.
+
+### English
+- **System-Animator-Independent Smooth Wave Scrolling:** Compose's built-in `animateScrollToItem` / `animateScrollBy` collapse to `0 ms` when Android's system animator duration scale is disabled or reduced. Letter transitions now run on a direct `withFrameNanos` + `SystemClock.uptimeMillis()` `scrollBy` loop so smooth gliding works on every device.
+
+---
+
 ## [1.1.8] - 2026-11-29
 
 ### Deutsch

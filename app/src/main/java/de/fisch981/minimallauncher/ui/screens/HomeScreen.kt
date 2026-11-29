@@ -1,19 +1,17 @@
 package de.fisch981.minimallauncher.ui.screens
 
 import android.app.Activity
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import de.fisch981.minimallauncher.data.model.AppItem
 import de.fisch981.minimallauncher.data.model.HomeGestureAction
 import de.fisch981.minimallauncher.data.repository.LauncherUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +50,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -1041,6 +1040,32 @@ private fun RecentAppsEntry(
     }
 }
 
+private suspend fun LazyListState.smoothScrollByPx(
+    totalDeltaPx: Float,
+    durationMs: Long
+) {
+    if (abs(totalDeltaPx) <= 1f || durationMs <= 0L) return
+    scroll {
+        var scrolledSoFar = 0f
+        val startTimeMs = SystemClock.uptimeMillis()
+        while (true) {
+            withFrameNanos { }
+            val elapsedMs = (SystemClock.uptimeMillis() - startTimeMs).coerceAtLeast(0L)
+            val t = (elapsedMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+            val inv = 1f - t
+            val eased = 1f - inv * inv * inv
+            val targetScrolled = totalDeltaPx * eased
+            val step = targetScrolled - scrolledSoFar
+            if (step != 0f) {
+                val consumed = scrollBy(step)
+                scrolledSoFar += consumed
+                if (abs(step) > 1f && abs(consumed) < 0.01f) break
+            }
+            if (t >= 1f) break
+        }
+    }
+}
+
 private suspend fun LazyListState.smoothScrollToSection(
     targetIndex: Int,
     scrollOffset: Int
@@ -1049,12 +1074,7 @@ private suspend fun LazyListState.smoothScrollToSection(
     val visibleTarget = visibleItems.firstOrNull { it.index == targetIndex }
     if (visibleTarget != null) {
         val deltaPx = (visibleTarget.offset + scrollOffset).toFloat()
-        if (abs(deltaPx) > 1f) {
-            animateScrollBy(
-                value = deltaPx,
-                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
-            )
-        }
+        smoothScrollByPx(deltaPx, 240L)
         return
     }
 
@@ -1078,12 +1098,7 @@ private suspend fun LazyListState.smoothScrollToSection(
     val updatedTarget = updatedItems.firstOrNull { it.index == targetIndex }
     if (updatedTarget != null) {
         val deltaPx = (updatedTarget.offset + scrollOffset).toFloat()
-        if (abs(deltaPx) > 1f) {
-            animateScrollBy(
-                value = deltaPx,
-                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
-            )
-        }
+        smoothScrollByPx(deltaPx, 260L)
         return
     }
 
@@ -1092,20 +1107,12 @@ private suspend fun LazyListState.smoothScrollToSection(
         val avgItemSizePx = (updatedItems.sumOf { it.size }.toFloat() / updatedItems.size).coerceAtLeast(1f)
         val estimatedDeltaPx =
             updatedAnchor.offset + (targetIndex - updatedAnchor.index) * avgItemSizePx + scrollOffset
-        if (abs(estimatedDeltaPx) > 1f) {
-            animateScrollBy(
-                value = estimatedDeltaPx,
-                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
-            )
-        }
+        smoothScrollByPx(estimatedDeltaPx, 260L)
         val settledTarget = layoutInfo.visibleItemsInfo.firstOrNull { it.index == targetIndex }
         if (settledTarget != null) {
             val remainderPx = (settledTarget.offset + scrollOffset).toFloat()
             if (abs(remainderPx) > 2f) {
-                animateScrollBy(
-                    value = remainderPx,
-                    animationSpec = tween(durationMillis = 100, easing = FastOutSlowInEasing)
-                )
+                smoothScrollByPx(remainderPx, 110L)
             }
         } else {
             scrollToItem(targetIndex, scrollOffset)
