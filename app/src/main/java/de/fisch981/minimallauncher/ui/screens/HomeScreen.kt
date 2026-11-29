@@ -5,12 +5,15 @@ import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import de.fisch981.minimallauncher.data.model.AppItem
 import de.fisch981.minimallauncher.data.model.HomeGestureAction
 import de.fisch981.minimallauncher.data.repository.LauncherUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -309,7 +313,7 @@ fun HomeScreen(
             pendingDrawerScroll = null
             drawerScrollJob?.cancel()
             drawerScrollJob = coroutineScope.launch {
-                drawerListState.animateScrollToItem(targetIndex, scrollOffset)
+                drawerListState.smoothScrollToSection(targetIndex, scrollOffset)
             }
         }
     }
@@ -1034,5 +1038,79 @@ private fun RecentAppsEntry(
                 )
             }
         }
+    }
+}
+
+private suspend fun LazyListState.smoothScrollToSection(
+    targetIndex: Int,
+    scrollOffset: Int
+) {
+    val visibleItems = layoutInfo.visibleItemsInfo
+    val visibleTarget = visibleItems.firstOrNull { it.index == targetIndex }
+    if (visibleTarget != null) {
+        val deltaPx = (visibleTarget.offset + scrollOffset).toFloat()
+        if (abs(deltaPx) > 1f) {
+            animateScrollBy(
+                value = deltaPx,
+                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
+            )
+        }
+        return
+    }
+
+    val anchor = visibleItems.firstOrNull()
+    if (anchor == null) {
+        scrollToItem(targetIndex, scrollOffset)
+        return
+    }
+
+    val itemDistance = targetIndex - anchor.index
+    if (abs(itemDistance) > 20) {
+        val preIndex = if (itemDistance > 0) {
+            (targetIndex - 10).coerceAtLeast(0)
+        } else {
+            (targetIndex + 10).coerceAtMost((layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+        }
+        scrollToItem(preIndex, 0)
+    }
+
+    val updatedItems = layoutInfo.visibleItemsInfo
+    val updatedTarget = updatedItems.firstOrNull { it.index == targetIndex }
+    if (updatedTarget != null) {
+        val deltaPx = (updatedTarget.offset + scrollOffset).toFloat()
+        if (abs(deltaPx) > 1f) {
+            animateScrollBy(
+                value = deltaPx,
+                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
+            )
+        }
+        return
+    }
+
+    val updatedAnchor = updatedItems.firstOrNull()
+    if (updatedAnchor != null) {
+        val avgItemSizePx = (updatedItems.sumOf { it.size }.toFloat() / updatedItems.size).coerceAtLeast(1f)
+        val estimatedDeltaPx =
+            updatedAnchor.offset + (targetIndex - updatedAnchor.index) * avgItemSizePx + scrollOffset
+        if (abs(estimatedDeltaPx) > 1f) {
+            animateScrollBy(
+                value = estimatedDeltaPx,
+                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
+            )
+        }
+        val settledTarget = layoutInfo.visibleItemsInfo.firstOrNull { it.index == targetIndex }
+        if (settledTarget != null) {
+            val remainderPx = (settledTarget.offset + scrollOffset).toFloat()
+            if (abs(remainderPx) > 2f) {
+                animateScrollBy(
+                    value = remainderPx,
+                    animationSpec = tween(durationMillis = 100, easing = FastOutSlowInEasing)
+                )
+            }
+        } else {
+            scrollToItem(targetIndex, scrollOffset)
+        }
+    } else {
+        scrollToItem(targetIndex, scrollOffset)
     }
 }

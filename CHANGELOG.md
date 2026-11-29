@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.1.8] - 2026-11-29
+
+### Deutsch
+- **Sichtbar flüssiges Scrollen bei Buchstabenwechsel auf der Welle:** `LazyListState.animateScrollToItem` springt in Jetpack Compose bei negativen Zentrier-Offsets intern sofort; daher wurde auf eine explizite pixelbasierte `animateScrollBy`-Animation (`220–240 ms`, `FastOutSlowInEasing`) umgestellt, sodass die App-Liste beim Wechsel zwischen Buchstaben wirklich weich gleitet.
+
+### English
+- **Visibly Smooth Letter-to-Letter Wave Scrolling:** Replaced `LazyListState.animateScrollToItem` (which snaps immediately when given a negative centering offset) with an explicit pixel-based `animateScrollBy` animation (`220–240 ms`, `FastOutSlowInEasing`) so the app list visibly glides between letters on the alphabet wave.
+
+---
+
 ## [1.1.7] - 2026-11-29
 
 ### Deutsch
