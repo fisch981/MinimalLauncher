@@ -84,6 +84,7 @@ import de.fisch981.minimallauncher.ui.theme.GrayMedium
 import de.fisch981.minimallauncher.ui.theme.LocalAppStrings
 import de.fisch981.minimallauncher.ui.theme.PureBlack
 import de.fisch981.minimallauncher.ui.viewmodel.LauncherViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
@@ -166,10 +167,13 @@ fun HomeScreen(
     val homeListState = rememberLazyListState()
     val drawerListState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+    var drawerScrollJob by remember { mutableStateOf<Job?>(null) }
 
     // Back button / return to launcher returns from App Drawer to Favorites Home & collapses recent list
     LaunchedEffect(scrollToTopEvent) {
         if (scrollToTopEvent > 0) {
+            drawerScrollJob?.cancel()
+            drawerScrollJob = null
             pendingDrawerScroll = null
             if (isAppDrawerMode) {
                 isAppDrawerMode = false
@@ -274,6 +278,8 @@ fun HomeScreen(
 
     fun scrollDrawerToLetter(letter: Char) {
         if (letter == '★') {
+            drawerScrollJob?.cancel()
+            drawerScrollJob = null
             pendingDrawerScroll = null
             isAppDrawerMode = false
             return
@@ -301,8 +307,9 @@ fun HomeScreen(
             isAppDrawerMode = true
         } else {
             pendingDrawerScroll = null
-            coroutineScope.launch {
-                drawerListState.scrollToItem(targetIndex, scrollOffset)
+            drawerScrollJob?.cancel()
+            drawerScrollJob = coroutineScope.launch {
+                drawerListState.animateScrollToItem(targetIndex, scrollOffset)
             }
         }
     }

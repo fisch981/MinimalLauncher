@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.1.7] - 2026-11-29
+
+### Deutsch
+- **Flüssiges Scrollen beim Buchstabenwechsel auf der Welle:** Beim Wechseln zwischen Buchstaben auf der Alphabet-Welle gleitet die App-Liste nun weich per `animateScrollToItem` zum Zielbereich (mit sofortigem Abbruch laufender Animationen bei schnellem Wischen), statt hart zu springen.
+
+### English
+- **Smooth Animated Scrolling Between Alphabet Wave Letters:** Switching between letters on the alphabet wave now smoothly animates the app list (`animateScrollToItem`, cancelling in-flight scrolls on fast scrubbing) instead of jumping abruptly.
+
+---
+
 ## [1.1.6] - 2026-11-26
 
 ### Deutsch
