@@ -167,6 +167,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val appLongPressDelayMs: StateFlow<Int> = favoritesRepository.appLongPressDelayMsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, 500)
 
+    val smoothWaveScroll: StateFlow<Boolean> = favoritesRepository.smoothWaveScrollFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     private val _scrollToTopEvent = MutableStateFlow(0)
     val scrollToTopEvent: StateFlow<Int> = _scrollToTopEvent.asStateFlow()
 
@@ -870,6 +873,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun setAppLongPressDelayMs(delayMs: Int) {
         viewModelScope.launch {
             favoritesRepository.setAppLongPressDelayMs(delayMs)
+        }
+    }
+
+    fun toggleSmoothWaveScroll(enabled: Boolean) {
+        viewModelScope.launch {
+            favoritesRepository.setSmoothWaveScroll(enabled)
         }
     }
 

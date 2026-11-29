@@ -139,6 +139,7 @@ fun HomeScreen(
     val dateSizeSp by viewModel.dateSizeSp.collectAsState()
     val waveFontSizeSp by viewModel.waveFontSizeSp.collectAsState()
     val appLongPressDelayMs by viewModel.appLongPressDelayMs.collectAsState()
+    val smoothWaveScroll by viewModel.smoothWaveScroll.collectAsState()
 
     val appFontFamily = remember(appFont) { appFont.toFontFamily() }
     val clockDateFontFamily = remember(clockDateFont) { clockDateFont.toFontFamily() }
@@ -312,7 +313,11 @@ fun HomeScreen(
             pendingDrawerScroll = null
             drawerScrollJob?.cancel()
             drawerScrollJob = coroutineScope.launch {
-                drawerListState.smoothScrollToSection(targetIndex, scrollOffset)
+                if (smoothWaveScroll) {
+                    drawerListState.smoothScrollToSection(targetIndex, scrollOffset)
+                } else {
+                    drawerListState.scrollToItem(targetIndex, scrollOffset)
+                }
             }
         }
     }

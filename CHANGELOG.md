@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.1.10] - 2026-11-29
+
+### Deutsch
+- **Flüssiges Wellen-Scrollen deaktivierbar:** Unter *Einstellungen → Icons & Alphabet-Welle* lässt sich *Flüssiges Wellen-Scrollen* jetzt bei Bedarf ein- oder ausschalten (inkl. JSON-Backup/Restore).
+
+### English
+- **Toggleable Smooth Wave Scrolling:** Added a *Smooth wave scrolling* toggle under *Settings → Icons & Alphabet Wave* to enable or disable animated letter-to-letter gliding (including JSON backup/restore).
+
+---
+
 ## [1.1.9] - 2026-11-29
 
 ### Deutsch
