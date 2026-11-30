@@ -110,15 +110,13 @@ fun WaveScroller(
             .graphicsLayer { clip = false }
             .padding(
                 top = 40.dp,
-                bottom = 40.dp,
-                end = if (isRightHanded) 10.dp else 0.dp,
-                start = if (!isRightHanded) 10.dp else 0.dp
+                bottom = 40.dp
             )
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxHeight()
-                .width(52.dp)
+                .width(62.dp)
                 .graphicsLayer { clip = false }
                 .pointerInput(Unit) {
                     fun selectAt(y: Float, heightPx: Float) {
@@ -176,6 +174,10 @@ fun WaveScroller(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(
+                        end = if (isRightHanded) 10.dp else 0.dp,
+                        start = if (!isRightHanded) 10.dp else 0.dp
+                    )
                     .graphicsLayer {
                         clip = false
                         alpha = currentFadeAlpha.coerceIn(0f, 1f)
@@ -231,9 +233,9 @@ fun WaveScroller(
                 val bubbleSizePx = with(density) { bubbleSizeDp.toPx() }
                 val bubbleY = (touchY - bubbleSizePx / 2f).coerceIn(0f, (totalHeightPx - bubbleSizePx).coerceAtLeast(0f))
                 val bubbleX = if (isRightHanded) {
-                    with(density) { (-84).dp.toPx() }
+                    with(density) { (-94).dp.toPx() }
                 } else {
-                    with(density) { 84.dp.toPx() }
+                    with(density) { 94.dp.toPx() }
                 }
 
                 Box(

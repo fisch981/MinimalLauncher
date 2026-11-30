@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.1.12] - 2026-11-30
+
+### Deutsch
+- **Touch-Bereich der Alphabet-Welle bis an den Bildschirmrand erweitert:** Der `10 dp` breite inaktive Streifen zwischen linkem/rechtem Bildschirmrand und der jeweiligen Alphabet-Welle ist entfernt (`WaveScroller`-Touch-Breite von `52 dp` auf `62 dp` bis zum Rand `0 dp` erweitert), ohne die sichtbare Position der Buchstaben oder Blase zu verändern.
+
+### English
+- **Extended WaveScroller Touch Target to Screen Edges:** Removed the `10 dp` inactive gap between the left/right screen edges and the alphabet wave (widened `WaveScroller` touch area from `52 dp` to `62 dp` starting at `0 dp`), while keeping the visual letter and bubble positions unchanged.
+
+---
+
 ## [1.1.11] - 2026-11-30
 
 ### Deutsch

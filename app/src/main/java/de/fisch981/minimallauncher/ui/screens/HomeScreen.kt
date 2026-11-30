@@ -379,8 +379,8 @@ fun HomeScreen(
             // ==========================================
             // MODE A: HOMESCREEN (NUR FAVORITEN)
             // ==========================================
-            val leftWaveGuardPx = with(density) { if (hasLeftWave) 52.dp.toPx() else 0f }
-            val rightWaveGuardPx = with(density) { if (hasRightWave) 52.dp.toPx() else 0f }
+            val leftWaveGuardPx = with(density) { if (hasLeftWave) 62.dp.toPx() else 0f }
+            val rightWaveGuardPx = with(density) { if (hasRightWave) 62.dp.toPx() else 0f }
             val verticalTriggerDistancePx = with(density) { 64.dp.toPx() }
             val verticalSwipeEnabled =
                 homeSwipeDownAction != HomeGestureAction.NONE || homeSwipeUpAction != HomeGestureAction.NONE
