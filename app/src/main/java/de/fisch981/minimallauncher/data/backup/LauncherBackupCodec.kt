@@ -20,6 +20,7 @@ data class LauncherBackupData(
     val waveFontSizeSp: Int = 11,
     val appLongPressDelayMs: Int = 500,
     val smoothWaveScroll: Boolean = true,
+    val smoothWaveShift: Boolean = true,
     val showClock: Boolean = true,
     val clockSizeSp: Int = 52,
     val showDate: Boolean = true,
@@ -70,6 +71,7 @@ object LauncherBackupCodec {
         appendIntField(sb, "waveFontSizeSp", data.waveFontSizeSp, indent = 2, trailingComma = true)
         appendIntField(sb, "appLongPressDelayMs", data.appLongPressDelayMs, indent = 2, trailingComma = true)
         appendBoolField(sb, "smoothWaveScroll", data.smoothWaveScroll, indent = 2, trailingComma = true)
+        appendBoolField(sb, "smoothWaveShift", data.smoothWaveShift, indent = 2, trailingComma = true)
         appendBoolField(sb, "showClock", data.showClock, indent = 2, trailingComma = true)
         appendIntField(sb, "clockSizeSp", data.clockSizeSp, indent = 2, trailingComma = true)
         appendBoolField(sb, "showDate", data.showDate, indent = 2, trailingComma = true)
@@ -126,6 +128,7 @@ object LauncherBackupCodec {
             waveFontSizeSp = ((root["waveFontSizeSp"] as? Number)?.toInt() ?: 11).coerceIn(9, 16),
             appLongPressDelayMs = ((root["appLongPressDelayMs"] as? Number)?.toInt() ?: 500).coerceIn(250, 2000),
             smoothWaveScroll = (root["smoothWaveScroll"] as? Boolean) ?: true,
+            smoothWaveShift = (root["smoothWaveShift"] as? Boolean) ?: true,
             showClock = (root["showClock"] as? Boolean) ?: true,
             clockSizeSp = ((root["clockSizeSp"] as? Number)?.toInt() ?: 52).coerceIn(28, 84),
             showDate = (root["showDate"] as? Boolean) ?: true,

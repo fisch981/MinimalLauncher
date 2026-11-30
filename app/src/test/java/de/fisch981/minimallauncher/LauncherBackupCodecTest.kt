@@ -35,6 +35,7 @@ class LauncherBackupCodecTest {
             waveFontSizeSp = 12,
             appLongPressDelayMs = 850,
             smoothWaveScroll = false,
+            smoothWaveShift = false,
             showClock = false,
             clockSizeSp = 68,
             showDate = false,
@@ -89,6 +90,7 @@ class LauncherBackupCodecTest {
         assertEquals(12, decoded.waveFontSizeSp)
         assertEquals(850, decoded.appLongPressDelayMs)
         assertFalse(decoded.smoothWaveScroll)
+        assertFalse(decoded.smoothWaveShift)
         assertFalse(decoded.showClock)
         assertEquals(68, decoded.clockSizeSp)
         assertFalse(decoded.showDate)
@@ -128,6 +130,7 @@ class LauncherBackupCodecTest {
         assertEquals("search", decoded.homeSwipeUpAction)
         assertEquals("none", decoded.homeDoubleTapAction)
         assertTrue(decoded.smoothWaveScroll)
+        assertTrue(decoded.smoothWaveShift)
     }
 
     @Test(expected = IllegalArgumentException::class)

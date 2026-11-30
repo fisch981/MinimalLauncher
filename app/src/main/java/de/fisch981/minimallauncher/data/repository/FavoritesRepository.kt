@@ -60,6 +60,7 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_WAVE_FONT_SIZE_SP = intPreferencesKey("wave_font_size_sp")
         private val KEY_APP_LONG_PRESS_DELAY_MS = intPreferencesKey("app_long_press_delay_ms")
         private val KEY_SMOOTH_WAVE_SCROLL = booleanPreferencesKey("smooth_wave_scroll")
+        private val KEY_SMOOTH_WAVE_SHIFT = booleanPreferencesKey("smooth_wave_shift")
     }
 
     val customIconsFlow: Flow<Map<String, String>> = context.dataStore.data.map { prefs ->
@@ -221,6 +222,16 @@ class FavoritesRepository(private val context: Context) {
     suspend fun setSmoothWaveScroll(enabled: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[KEY_SMOOTH_WAVE_SCROLL] = enabled
+        }
+    }
+
+    val smoothWaveShiftFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_SMOOTH_WAVE_SHIFT] ?: true
+    }
+
+    suspend fun setSmoothWaveShift(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_SMOOTH_WAVE_SHIFT] = enabled
         }
     }
 
@@ -645,6 +656,7 @@ class FavoritesRepository(private val context: Context) {
             waveFontSizeSp = (prefs[KEY_WAVE_FONT_SIZE_SP] ?: 11).coerceIn(9, 16),
             appLongPressDelayMs = (prefs[KEY_APP_LONG_PRESS_DELAY_MS] ?: 500).coerceIn(250, 2000),
             smoothWaveScroll = prefs[KEY_SMOOTH_WAVE_SCROLL] ?: true,
+            smoothWaveShift = prefs[KEY_SMOOTH_WAVE_SHIFT] ?: true,
             showClock = prefs[KEY_SHOW_CLOCK] ?: true,
             clockSizeSp = (prefs[KEY_CLOCK_SIZE_SP] ?: 52).coerceIn(28, 84),
             showDate = prefs[KEY_SHOW_DATE] ?: true,
@@ -701,6 +713,7 @@ class FavoritesRepository(private val context: Context) {
             prefs[KEY_WAVE_FONT_SIZE_SP] = data.waveFontSizeSp.coerceIn(9, 16)
             prefs[KEY_APP_LONG_PRESS_DELAY_MS] = data.appLongPressDelayMs.coerceIn(250, 2000)
             prefs[KEY_SMOOTH_WAVE_SCROLL] = data.smoothWaveScroll
+            prefs[KEY_SMOOTH_WAVE_SHIFT] = data.smoothWaveShift
             prefs[KEY_SHOW_CLOCK] = data.showClock
             prefs[KEY_CLOCK_SIZE_SP] = data.clockSizeSp.coerceIn(28, 84)
             prefs[KEY_SHOW_DATE] = data.showDate

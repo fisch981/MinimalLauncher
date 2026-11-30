@@ -6,7 +6,6 @@ import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.animateDpAsState
 import de.fisch981.minimallauncher.data.model.AppItem
 import de.fisch981.minimallauncher.data.model.HomeGestureAction
 import de.fisch981.minimallauncher.data.repository.LauncherUtils
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,6 +43,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -140,6 +139,7 @@ fun HomeScreen(
     val waveFontSizeSp by viewModel.waveFontSizeSp.collectAsState()
     val appLongPressDelayMs by viewModel.appLongPressDelayMs.collectAsState()
     val smoothWaveScroll by viewModel.smoothWaveScroll.collectAsState()
+    val smoothWaveShift by viewModel.smoothWaveShift.collectAsState()
 
     val appFontFamily = remember(appFont) { appFont.toFontFamily() }
     val clockDateFontFamily = remember(clockDateFont) { clockDateFont.toFontFamily() }
@@ -159,10 +159,27 @@ fun HomeScreen(
     var isAppDrawerMode by remember { mutableStateOf(false) }
     var isRecentExpanded by remember { mutableStateOf(false) }
     var isLeftWaveTouching by remember { mutableStateOf(false) }
-    val waveClearanceOffset by animateDpAsState(
-        targetValue = if (hasLeftWave && isLeftWaveTouching) 76.dp else 0.dp,
-        label = "waveClearanceOffset"
-    )
+    var waveClearanceOffsetDp by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(hasLeftWave, isLeftWaveTouching, smoothWaveShift) {
+        val targetDp = if (hasLeftWave && isLeftWaveTouching) 76f else 0f
+        val startDp = waveClearanceOffsetDp
+        if (!smoothWaveShift || abs(targetDp - startDp) <= 0.1f) {
+            waveClearanceOffsetDp = targetDp
+            return@LaunchedEffect
+        }
+        val durationMs = 220L
+        val startTimeMs = SystemClock.uptimeMillis()
+        while (true) {
+            withFrameNanos { }
+            val elapsedMs = (SystemClock.uptimeMillis() - startTimeMs).coerceAtLeast(0L)
+            val t = (elapsedMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+            val inv = 1f - t
+            val eased = 1f - inv * inv * inv
+            waveClearanceOffsetDp = startDp + (targetDp - startDp) * eased
+            if (t >= 1f) break
+        }
+        waveClearanceOffsetDp = targetDp
+    }
 
     val density = LocalDensity.current
     var drawerViewportHeightPx by remember { mutableIntStateOf(0) }
@@ -507,7 +524,7 @@ fun HomeScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .offset(x = waveClearanceOffset)
+                    .graphicsLayer { translationX = waveClearanceOffsetDp * density.density }
                     .then(verticalSwipeModifier)
             ) {
                 LazyColumn(
@@ -687,7 +704,7 @@ fun HomeScreen(
                 state = drawerListState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .offset(x = waveClearanceOffset)
+                    .graphicsLayer { translationX = waveClearanceOffsetDp * density.density }
             ) {
                 item(key = "drawer_top_spacer") {
                     Spacer(modifier = Modifier.height(drawerTopSpacerDp))

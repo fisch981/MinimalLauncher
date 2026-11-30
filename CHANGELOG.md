@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.1.11] - 2026-11-30
+
+### Deutsch
+- **Flüssiges Ausweichen bei der linken Welle (deaktivierbar):** Beim Berühren und Loslassen der linken Alphabet-Welle rückt die App-Liste jetzt per GPU-`graphicsLayer` und Frame-gesteuerter kubischer Ease-Out-Animation (`220 ms`, unabhängig von System-Animationen) weich nach rechts und zurück nach links. Über den neuen Schalter *Flüssiges Ausweichen (linke Welle)* unter *Einstellungen → Icons & Alphabet-Welle* jederzeit deaktivierbar (inkl. JSON-Backup/Restore).
+
+### English
+- **Smooth Toggleable Horizontal Shift for Left Alphabet Wave:** Touching and releasing the left alphabet wave now smoothly glides the app list right and back left via GPU `graphicsLayer` using the same frame-driven cubic ease-out loop (`220 ms`, independent of system animator scale). Toggleable via *Smooth list shift (left wave)* under *Settings → Icons & Alphabet Wave* (including JSON backup/restore).
+
+---
+
 ## [1.1.10] - 2026-11-29
 
 ### Deutsch

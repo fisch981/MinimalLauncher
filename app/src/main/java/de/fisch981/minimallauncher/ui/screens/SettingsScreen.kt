@@ -255,7 +255,7 @@ fun SettingsScreen(
                 item {
                     Spacer(modifier = Modifier.height(32.dp))
                     Text(
-                        text = "MinimalLauncher v1.1.10",
+                        text = "MinimalLauncher v1.1.11",
                         color = GrayMedium,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(bottom = 32.dp)
@@ -741,6 +741,7 @@ private fun IconsWaveSubScreen(
     val scrollerSide by viewModel.scrollerSide.collectAsState()
     val waveIdleAlphaPercent by viewModel.waveIdleAlphaPercent.collectAsState()
     val smoothWaveScroll by viewModel.smoothWaveScroll.collectAsState()
+    val smoothWaveShift by viewModel.smoothWaveShift.collectAsState()
     val isLinesInstalled = viewModel.iconPackManager.isLinesPackInstalled()
 
     SettingsSubPageScaffold(title = strings.categoryIconsWaveTitle, onBack = onBack) {
@@ -764,6 +765,13 @@ private fun IconsWaveSubScreen(
                 subtitle = strings.smoothWaveScrollSubtitle,
                 checked = smoothWaveScroll,
                 onCheckedChange = { viewModel.toggleSmoothWaveScroll(it) }
+            )
+
+            SettingSwitchItem(
+                title = strings.smoothWaveShiftTitle,
+                subtitle = strings.smoothWaveShiftSubtitle,
+                checked = smoothWaveShift,
+                onCheckedChange = { viewModel.toggleSmoothWaveShift(it) }
             )
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))
