@@ -1,23 +1,9 @@
 # MinimalLauncher
 
-[Deutsch](#-deutsch) | [English](#-english)
+[Deutsch](#-deutsch) | [English](#-english) | [Screenshots](#-screenshots)
 
 [![Release](https://img.shields.io/github/v/release/fisch981/MinimalLauncher?style=flat-square)](https://github.com/fisch981/MinimalLauncher/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0+-black.svg?style=flat-square)](https://android.com)
-
----
-
-## 📸 Screenshots
-
-| Homescreen / Home Screen | Alphabet-Welle / Alphabet Wave | App-Liste / App List | Einstellungen / Settings |
-| :---: | :---: | :---: | :---: |
-| <img src="screenshots/01-homescreen.png" width="210" alt="Homescreen" /> | <img src="screenshots/02-wave-scroller.png" width="210" alt="Alphabet-Welle" /> | <img src="screenshots/03-app-drawer-footer.png" width="210" alt="App-Liste & Aktionen" /> | <img src="screenshots/04-settings-overview.png" width="210" alt="Einstellungen" /> |
-| Minimalistischer Homescreen mit Uhrzeit, Datum, Akku, Wecker, Favoriten & *Zuletzt benutzt*<br>*Minimalist Home Screen with clock, date, battery, alarm, Favorites & Recently used* | Linke Alphabet-Welle mit Auswölbung, Buchstaben-Indikator & ausweichender Liste<br>*Left alphabet wave with Gaussian bulge, letter bubble & shifting app list* | Alphabetische App-Liste mit Schnellaktionen (*Suche*, *Favoriten*, *Einstellungen*)<br>*Alphabetical app list with footer actions (Search, Edit favorites, Settings)* | Übersichtliche Einstellungen, unterteilt in 7 eigene Kategorien<br>*Clean settings organized into 7 dedicated sub-pages* |
-
-| Homescreen & Gesten / Gestures | Header & Widgets | Schriftarten & Größen / Typography |
-| :---: | :---: | :---: |
-| <img src="screenshots/05-settings-home-gestures.png" width="210" alt="Homescreen & Gesten" /> | <img src="screenshots/06-settings-header-widgets.png" width="210" alt="Header & Widgets" /> | <img src="screenshots/07-settings-typography.png" width="210" alt="Schriftarten & Größen" /> |
-| Favoriten, ausgeblendete Apps, Haltezeit & Wisch-/Tipp-Gesten<br>*Favorites, hidden apps, long-press delay & swipe/tap gestures* | Uhrzeit, Datum, Akku, Wecker, Medienplayer & Statusleiste<br>*Clock, date, battery, next alarm, media player & status bar* | Live-Vorschau mit getrennten Schriftarten, Größen & Abständen<br>*Live preview with separate font families, sizes & spacing* |
 
 ---
 
@@ -98,6 +84,20 @@ The signed release APK is available directly from GitHub Releases:
 ./gradlew assembleRelease
 ```
 The signed APK is generated at `app/build/outputs/apk/release/MinimalLauncher-release.apk`.
+
+---
+
+## 📸 Screenshots
+
+| Homescreen / Home Screen | Alphabet-Welle / Alphabet Wave | App-Liste / App List | Einstellungen / Settings |
+| :---: | :---: | :---: | :---: |
+| <img src="screenshots/01-homescreen.png" width="210" alt="Homescreen" /> | <img src="screenshots/02-wave-scroller.png" width="210" alt="Alphabet-Welle" /> | <img src="screenshots/03-app-drawer-footer.png" width="210" alt="App-Liste & Aktionen" /> | <img src="screenshots/04-settings-overview.png" width="210" alt="Einstellungen" /> |
+| Minimalistischer Homescreen mit Uhrzeit, Datum, Akku, Wecker, Favoriten & *Zuletzt benutzt*<br>*Minimalist Home Screen with clock, date, battery, alarm, Favorites & Recently used* | Linke Alphabet-Welle mit Auswölbung, Buchstaben-Indikator & ausweichender Liste<br>*Left alphabet wave with Gaussian bulge, letter bubble & shifting app list* | Alphabetische App-Liste mit Schnellaktionen (*Suche*, *Favoriten*, *Einstellungen*)<br>*Alphabetical app list with footer actions (Search, Edit favorites, Settings)* | Übersichtliche Einstellungen, unterteilt in 7 eigene Kategorien<br>*Clean settings organized into 7 dedicated sub-pages* |
+
+| Homescreen & Gesten / Gestures | Header & Widgets | Schriftarten & Größen / Typography |
+| :---: | :---: | :---: |
+| <img src="screenshots/05-settings-home-gestures.png" width="210" alt="Homescreen & Gesten" /> | <img src="screenshots/06-settings-header-widgets.png" width="210" alt="Header & Widgets" /> | <img src="screenshots/07-settings-typography.png" width="210" alt="Schriftarten & Größen" /> |
+| Favoriten, ausgeblendete Apps, Haltezeit & Wisch-/Tipp-Gesten<br>*Favorites, hidden apps, long-press delay & swipe/tap gestures* | Uhrzeit, Datum, Akku, Wecker, Medienplayer & Statusleiste<br>*Clock, date, battery, next alarm, media player & status bar* | Live-Vorschau mit getrennten Schriftarten, Größen & Abständen<br>*Live preview with separate font families, sizes & spacing* |
 
 ---
 
