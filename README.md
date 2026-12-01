@@ -7,21 +7,23 @@
 
 ---
 
+## 📸 Screenshots
+
+| Homescreen / Home Screen | Alphabet-Welle / Alphabet Wave | App-Liste / App List | Einstellungen / Settings |
+| :---: | :---: | :---: | :---: |
+| <img src="screenshots/01-homescreen.png" width="210" alt="Homescreen" /> | <img src="screenshots/02-wave-scroller.png" width="210" alt="Alphabet-Welle" /> | <img src="screenshots/03-app-drawer-footer.png" width="210" alt="App-Liste & Aktionen" /> | <img src="screenshots/04-settings-overview.png" width="210" alt="Einstellungen" /> |
+| Minimalistischer Homescreen mit Uhrzeit, Datum, Akku, Wecker, Favoriten & *Zuletzt benutzt*<br>*Minimalist Home Screen with clock, date, battery, alarm, Favorites & Recently used* | Linke Alphabet-Welle mit Auswölbung, Buchstaben-Indikator & ausweichender Liste<br>*Left alphabet wave with Gaussian bulge, letter bubble & shifting app list* | Alphabetische App-Liste mit Schnellaktionen (*Suche*, *Favoriten*, *Einstellungen*)<br>*Alphabetical app list with footer actions (Search, Edit favorites, Settings)* | Übersichtliche Einstellungen, unterteilt in 7 eigene Kategorien<br>*Clean settings organized into 7 dedicated sub-pages* |
+
+| Homescreen & Gesten / Gestures | Header & Widgets | Schriftarten & Größen / Typography |
+| :---: | :---: | :---: |
+| <img src="screenshots/05-settings-home-gestures.png" width="210" alt="Homescreen & Gesten" /> | <img src="screenshots/06-settings-header-widgets.png" width="210" alt="Header & Widgets" /> | <img src="screenshots/07-settings-typography.png" width="210" alt="Schriftarten & Größen" /> |
+| Favoriten, ausgeblendete Apps, Haltezeit & Wisch-/Tipp-Gesten<br>*Favorites, hidden apps, long-press delay & swipe/tap gestures* | Uhrzeit, Datum, Akku, Wecker, Medienplayer & Statusleiste<br>*Clock, date, battery, next alarm, media player & status bar* | Live-Vorschau mit getrennten Schriftarten, Größen & Abständen<br>*Live preview with separate font families, sizes & spacing* |
+
+---
+
 ## 🇩🇪 Deutsch
 
 Minimalistischer, ergonomischer Android-Launcher in kompromissloser **Schwarz-Weiß- / AMOLED-Optik** mit alphabetischem Wave-Scroller, nativer Unterstützung für das **Lines Icon-Pack** und automatischer Monochrom-Konvertierung für alle Apps.
-
-### 📸 Screenshots
-
-| Homescreen | Alphabet-Welle | App-Liste & Aktionen | Einstellungen |
-| :---: | :---: | :---: | :---: |
-| <img src="screenshots/01-homescreen.png" width="210" alt="Homescreen" /> | <img src="screenshots/02-wave-scroller.png" width="210" alt="Alphabet-Welle" /> | <img src="screenshots/03-app-drawer-footer.png" width="210" alt="App-Liste & Aktionen" /> | <img src="screenshots/04-settings-overview.png" width="210" alt="Einstellungen" /> |
-| Minimalistischer Homescreen mit Uhrzeit, Datum, Akku, nächstem Wecker, Favoriten & *Zuletzt benutzt* | Linke Alphabet-Welle mit Auswölbung, Buchstaben-Indikator und seitlich ausweichender App-Liste | Alphabetische App-Liste mit Schnellaktionen (*Suche*, *Favoriten bearbeiten*, *Einstellungen*) | Übersichtliche Einstellungen, logisch unterteilt in 7 eigene Kategorien |
-
-| Homescreen & Gesten | Header & Widgets | Schriftarten & Größen |
-| :---: | :---: | :---: |
-| <img src="screenshots/05-settings-home-gestures.png" width="210" alt="Homescreen & Gesten" /> | <img src="screenshots/06-settings-header-widgets.png" width="210" alt="Header & Widgets" /> | <img src="screenshots/07-settings-typography.png" width="210" alt="Schriftarten & Größen" /> |
-| Verwaltung von Favoriten, ausgeblendeten Apps, Haltezeit und Wisch-/Tipp-Gesten | Ein-/Ausblenden von Uhrzeit, Datum, Akku, Wecker, Medienplayer & Statusleiste | Live-Vorschau sowie getrennte Schriftarten, Größen und Abstände |
 
 ### ⚡ Funktionen
 
@@ -62,18 +64,6 @@ Die signierte APK wird unter `app/build/outputs/apk/release/MinimalLauncher-rele
 ## 🇬🇧 English
 
 Minimalist, ergonomic Android launcher with a strict **black-and-white / AMOLED aesthetic**, an alphabetical wave scroller, native **Lines icon pack** support, and automatic monochrome conversion for all apps.
-
-### 📸 Screenshots
-
-| Home Screen | Alphabet Wave | App List & Actions | Settings |
-| :---: | :---: | :---: | :---: |
-| <img src="screenshots/01-homescreen.png" width="210" alt="Home Screen" /> | <img src="screenshots/02-wave-scroller.png" width="210" alt="Alphabet Wave" /> | <img src="screenshots/03-app-drawer-footer.png" width="210" alt="App List & Actions" /> | <img src="screenshots/04-settings-overview.png" width="210" alt="Settings" /> |
-| Minimalist Home Screen with clock, date, battery, next alarm, Favorites & *Recently used* | Left-side alphabet wave with Gaussian bulge, letter bubble, and shifting app list | Alphabetical app list with footer actions (*Search*, *Edit favorites*, *Launcher settings*) | Clean settings organized into 7 dedicated sub-pages |
-
-| Home Screen & Gestures | Header & Widgets | Fonts & Sizes |
-| :---: | :---: | :---: |
-| <img src="screenshots/05-settings-home-gestures.png" width="210" alt="Home Screen & Gestures" /> | <img src="screenshots/06-settings-header-widgets.png" width="210" alt="Header & Widgets" /> | <img src="screenshots/07-settings-typography.png" width="210" alt="Fonts & Sizes" /> |
-| Manage Favorites, hidden apps, long-press delay, and swipe/tap gestures | Toggle clock, date, battery, next alarm, media player & system status bar | Live preview with separate font families, sizes, and row spacing |
 
 ### ⚡ Features
 
