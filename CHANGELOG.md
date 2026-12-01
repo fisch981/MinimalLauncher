@@ -6,6 +6,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.1] - 2026-12-01
+
+### Deutsch
+- **Automatische Rückkehr auch in der Suche:** Der konfigurierbare Inaktivitäts-Timer (*Automatisch zu Favoriten zurück*) schließt bei Inaktivität nun auch die Suchansicht und kehrt auf die Favoriten zurück (jede Eingabe, Berührung oder Scrollbewegung setzt den Timer zurück).
+- **Längerer Wischweg für „Nach oben wischen“:** Die Auslöseschwelle der Geste *Nach oben wischen* auf dem Homescreen wurde von `64 dp` auf `112 dp` erhöht, um versehentliches Auslösen zu vermeiden.
+
+### English
+- **Auto-Return Extended to Search View:** The configurable inactivity timer (*Auto-return to Favorites*) now also closes the Search overlay and returns to Favorites when idle (resetting on any typing, touch, or scroll activity).
+- **Longer Swipe-Up Gesture Threshold:** Increased the Home Screen swipe-up trigger distance from `64 dp` to `112 dp` to prevent accidental triggers.
+
+---
+
 ## [1.2.0] - 2026-12-01
 
 ### Deutsch

@@ -234,24 +234,24 @@ fun HomeScreen(
         viewModel.checkDefaultLauncher()
     }
 
-    val hasBlockingOverlay = isSearchOpen ||
-        isSettingsOpen ||
+    val hasBlockingOverlay = isSettingsOpen ||
         isManageFavoritesOpen ||
         selectedAppForPopup != null ||
         appForIconEditing != null ||
         appForFolderEditing != null ||
         appForRenaming != null
     val isAnyWaveTouching = isLeftWaveTouching || isRightWaveTouching
+    val isAutoReturnTargetActive = isAppDrawerMode || isSearchOpen
 
     LaunchedEffect(
-        isAppDrawerMode,
+        isAutoReturnTargetActive,
         drawerAutoReturnSeconds,
         hasBlockingOverlay,
         isAnyWaveTouching,
         drawerListState.isScrollInProgress,
         drawerInteractionTick
     ) {
-        if (isAppDrawerMode &&
+        if (isAutoReturnTargetActive &&
             drawerAutoReturnSeconds > 0 &&
             !hasBlockingOverlay &&
             !isAnyWaveTouching &&
@@ -261,6 +261,9 @@ fun HomeScreen(
             drawerScrollJob?.cancel()
             drawerScrollJob = null
             pendingDrawerScroll = null
+            if (isSearchOpen) {
+                viewModel.setSearchOpen(false)
+            }
             isAppDrawerMode = false
         }
     }
@@ -402,7 +405,7 @@ fun HomeScreen(
         }
     }
 
-    val drawerActivityObserver = if (isAppDrawerMode && drawerAutoReturnSeconds > 0) {
+    val drawerActivityObserver = if (isAutoReturnTargetActive && drawerAutoReturnSeconds > 0) {
         Modifier.pointerInput(Unit) {
             awaitPointerEventScope {
                 while (true) {
@@ -430,7 +433,8 @@ fun HomeScreen(
             // ==========================================
             val leftWaveGuardPx = with(density) { if (hasLeftWave) 62.dp.toPx() else 0f }
             val rightWaveGuardPx = with(density) { if (hasRightWave) 62.dp.toPx() else 0f }
-            val verticalTriggerDistancePx = with(density) { 64.dp.toPx() }
+            val swipeDownTriggerDistancePx = with(density) { 64.dp.toPx() }
+            val swipeUpTriggerDistancePx = with(density) { 112.dp.toPx() }
             val verticalSwipeEnabled =
                 homeSwipeDownAction != HomeGestureAction.NONE || homeSwipeUpAction != HomeGestureAction.NONE
 
@@ -551,7 +555,9 @@ fun HomeScreen(
                                 }
                             } else {
                                 change.consume()
-                                if (!triggered && abs(dy) >= verticalTriggerDistancePx) {
+                                val requiredDistancePx =
+                                    if (dy > 0f) swipeDownTriggerDistancePx else swipeUpTriggerDistancePx
+                                if (!triggered && abs(dy) >= requiredDistancePx) {
                                     triggered = true
                                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                     val action = if (dy > 0f) homeSwipeDownAction else homeSwipeUpAction
@@ -983,6 +989,7 @@ fun HomeScreen(
                     viewModel.setSearchOpen(false)
                     viewModel.setSettingsOpen(true)
                 },
+                onUserActivity = { drawerInteractionTick++ },
                 onClose = { viewModel.setSearchOpen(false) },
                 showAppIcons = showAppIcons,
                 appFontFamily = appFontFamily,

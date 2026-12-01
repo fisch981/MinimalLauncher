@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -51,6 +52,7 @@ fun SearchOverlay(
     onAppClick: (AppItem) -> Unit,
     onAppLongClick: (AppItem) -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onUserActivity: () -> Unit = {},
     onClose: () -> Unit,
     showAppIcons: Boolean = true,
     appFontFamily: FontFamily = FontFamily.SansSerif,
@@ -62,9 +64,20 @@ fun SearchOverlay(
     val strings = LocalAppStrings.current
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
+    val searchListState = rememberLazyListState()
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
+    }
+
+    LaunchedEffect(query) {
+        onUserActivity()
+    }
+
+    LaunchedEffect(searchListState.isScrollInProgress) {
+        if (searchListState.isScrollInProgress) {
+            onUserActivity()
+        }
     }
 
     val isSettingsMatch = remember(query) {
@@ -152,6 +165,7 @@ fun SearchOverlay(
 
         // Search Results List
         LazyColumn(
+            state = searchListState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = 8.dp)
