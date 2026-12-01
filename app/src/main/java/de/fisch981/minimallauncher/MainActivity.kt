@@ -54,15 +54,15 @@ class MainActivity : ComponentActivity() {
                 // Crucial Launcher Rule: The Back button must NEVER exit the Launcher!
                 BackHandler(enabled = true) {
                     when {
+                        appForIconEditing != null -> viewModel.closeIconEditor()
+                        appForFolderEditing != null -> viewModel.closeFolderEditor()
+                        appForRenaming != null -> viewModel.closeRenameDialog()
+                        selectedPopup != null -> viewModel.closePopup()
                         isSearchOpen -> viewModel.setSearchOpen(false)
                         isManageFavoritesOpen -> viewModel.setManageFavoritesOpen(false)
                         isHiddenAppsOpen -> viewModel.setHiddenAppsOpen(false)
                         activeSettingsCategory != null -> viewModel.openSettingsCategory(null)
                         isSettingsOpen -> viewModel.setSettingsOpen(false)
-                        appForIconEditing != null -> viewModel.closeIconEditor()
-                        appForFolderEditing != null -> viewModel.closeFolderEditor()
-                        appForRenaming != null -> viewModel.closeRenameDialog()
-                        selectedPopup != null -> viewModel.closePopup()
                         else -> {
                             // If in App Drawer, return to Home (Favorites only)
                             viewModel.requestScrollToTop()

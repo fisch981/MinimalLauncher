@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -77,6 +78,7 @@ fun AppPopupSheet(
     onEditIconClick: () -> Unit,
     onResetIconClick: () -> Unit = {},
     onHideApp: () -> Unit,
+    onUnhideApp: () -> Unit = {},
     onLaunchShortcut: (ShortcutItem) -> Unit,
     onLaunchSubApp: (AppItem) -> Unit,
     onAddSubAppClick: () -> Unit,
@@ -370,11 +372,11 @@ fun AppPopupSheet(
             )
 
             PopupActionItem(
-                icon = Icons.Default.VisibilityOff,
-                label = strings.hideAppAction,
+                icon = if (app.isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                label = if (app.isHidden) strings.unhideAppAction else strings.hideAppAction,
                 fontFamily = fontFamily,
                 onClick = {
-                    onHideApp()
+                    if (app.isHidden) onUnhideApp() else onHideApp()
                     onDismiss()
                 }
             )

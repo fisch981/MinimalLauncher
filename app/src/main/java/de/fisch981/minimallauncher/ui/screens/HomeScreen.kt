@@ -87,6 +87,7 @@ import de.fisch981.minimallauncher.ui.theme.LocalAppStrings
 import de.fisch981.minimallauncher.ui.theme.PureBlack
 import de.fisch981.minimallauncher.ui.viewmodel.LauncherViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
@@ -140,6 +141,7 @@ fun HomeScreen(
     val appLongPressDelayMs by viewModel.appLongPressDelayMs.collectAsState()
     val smoothWaveScroll by viewModel.smoothWaveScroll.collectAsState()
     val smoothWaveShift by viewModel.smoothWaveShift.collectAsState()
+    val drawerAutoReturnSeconds by viewModel.drawerAutoReturnSeconds.collectAsState()
 
     val appFontFamily = remember(appFont) { appFont.toFontFamily() }
     val clockDateFontFamily = remember(clockDateFont) { clockDateFont.toFontFamily() }
@@ -159,6 +161,8 @@ fun HomeScreen(
     var isAppDrawerMode by remember { mutableStateOf(false) }
     var isRecentExpanded by remember { mutableStateOf(false) }
     var isLeftWaveTouching by remember { mutableStateOf(false) }
+    var isRightWaveTouching by remember { mutableStateOf(false) }
+    var drawerInteractionTick by remember { mutableIntStateOf(0) }
     var waveClearanceOffsetDp by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(hasLeftWave, isLeftWaveTouching, smoothWaveShift) {
         val targetDp = if (hasLeftWave && isLeftWaveTouching) 76f else 0f
@@ -228,6 +232,37 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         viewModel.checkDefaultLauncher()
+    }
+
+    val hasBlockingOverlay = isSearchOpen ||
+        isSettingsOpen ||
+        isManageFavoritesOpen ||
+        selectedAppForPopup != null ||
+        appForIconEditing != null ||
+        appForFolderEditing != null ||
+        appForRenaming != null
+    val isAnyWaveTouching = isLeftWaveTouching || isRightWaveTouching
+
+    LaunchedEffect(
+        isAppDrawerMode,
+        drawerAutoReturnSeconds,
+        hasBlockingOverlay,
+        isAnyWaveTouching,
+        drawerListState.isScrollInProgress,
+        drawerInteractionTick
+    ) {
+        if (isAppDrawerMode &&
+            drawerAutoReturnSeconds > 0 &&
+            !hasBlockingOverlay &&
+            !isAnyWaveTouching &&
+            !drawerListState.isScrollInProgress
+        ) {
+            delay(drawerAutoReturnSeconds * 1000L)
+            drawerScrollJob?.cancel()
+            drawerScrollJob = null
+            pendingDrawerScroll = null
+            isAppDrawerMode = false
+        }
     }
 
     val notifyingApps = remember(uiState.allApps, uiState.hiddenApps, uiState.favoriteApps, notifications) {
@@ -367,10 +402,24 @@ fun HomeScreen(
         }
     }
 
+    val drawerActivityObserver = if (isAppDrawerMode && drawerAutoReturnSeconds > 0) {
+        Modifier.pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    awaitPointerEvent(PointerEventPass.Initial)
+                    drawerInteractionTick++
+                }
+            }
+        }
+    } else {
+        Modifier
+    }
+
     CompositionLocalProvider(LocalAppStrings provides strings) {
     Box(
         modifier = modifier
             .fillMaxSize()
+            .then(drawerActivityObserver)
             .onSizeChanged { drawerViewportHeightPx = it.height }
             .background(PureBlack)
     ) {
@@ -819,6 +868,7 @@ fun HomeScreen(
                 availableLetters = uiState.availableLetters,
                 onLetterSelected = { letter -> scrollDrawerToLetter(letter) },
                 onTouchStateChanged = { touching ->
+                    isRightWaveTouching = touching
                     if (touching) viewModel.recordWaveUsage(isRightSide = true)
                 },
                 idleAlphaPercent = waveIdleAlphaPercent,
@@ -857,6 +907,7 @@ fun HomeScreen(
                 },
                 onResetIconClick = { viewModel.resetAppIcon(currentApp) },
                 onHideApp = { viewModel.hideApp(currentApp) },
+                onUnhideApp = { viewModel.unhideApp(currentApp) },
                 onLaunchShortcut = { viewModel.launchShortcut(it) },
                 onLaunchSubApp = { viewModel.launchApp(it) },
                 onAddSubAppClick = { viewModel.openFolderEditor(currentApp) },
@@ -920,9 +971,13 @@ fun HomeScreen(
         if (isSearchOpen) {
             SearchOverlay(
                 allApps = uiState.allApps,
+                hiddenApps = uiState.hiddenApps,
                 onAppClick = { app ->
                     viewModel.setSearchOpen(false)
                     viewModel.launchApp(app)
+                },
+                onAppLongClick = { app ->
+                    viewModel.openPopup(app)
                 },
                 onOpenSettings = {
                     viewModel.setSearchOpen(false)
@@ -932,7 +987,8 @@ fun HomeScreen(
                 showAppIcons = showAppIcons,
                 appFontFamily = appFontFamily,
                 appFontSizeSp = appFontSizeSp,
-                appRowSpacingDp = appRowSpacingDp
+                appRowSpacingDp = appRowSpacingDp,
+                longPressDelayMs = appLongPressDelayMs
             )
         }
 

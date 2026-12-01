@@ -173,6 +173,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val smoothWaveShift: StateFlow<Boolean> = favoritesRepository.smoothWaveShiftFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    val drawerAutoReturnSeconds: StateFlow<Int> = favoritesRepository.drawerAutoReturnSecondsFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 15)
+
     private val _scrollToTopEvent = MutableStateFlow(0)
     val scrollToTopEvent: StateFlow<Int> = _scrollToTopEvent.asStateFlow()
 
@@ -319,7 +322,10 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             mostUsedApps = mostUsedApps,
             allApps = alphabeticalApps,
             availableLetters = availableLetters,
-            hiddenApps = allApps.filter { isHiddenApp(it) }.mapNotNull { renamedByKey[it.key] }
+            hiddenApps = allApps
+                .filter { isHiddenApp(it) }
+                .mapNotNull { renamedByKey[it.key]?.copy(isHidden = true) }
+                .sortedBy { it.label.lowercase() }
         )
     }.stateIn(
         viewModelScope,
@@ -888,6 +894,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun toggleSmoothWaveShift(enabled: Boolean) {
         viewModelScope.launch {
             favoritesRepository.setSmoothWaveShift(enabled)
+        }
+    }
+
+    fun setDrawerAutoReturnSeconds(seconds: Int) {
+        viewModelScope.launch {
+            favoritesRepository.setDrawerAutoReturnSeconds(seconds)
         }
     }
 

@@ -61,6 +61,7 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_APP_LONG_PRESS_DELAY_MS = intPreferencesKey("app_long_press_delay_ms")
         private val KEY_SMOOTH_WAVE_SCROLL = booleanPreferencesKey("smooth_wave_scroll")
         private val KEY_SMOOTH_WAVE_SHIFT = booleanPreferencesKey("smooth_wave_shift")
+        private val KEY_DRAWER_AUTO_RETURN_SECONDS = intPreferencesKey("drawer_auto_return_seconds")
     }
 
     val customIconsFlow: Flow<Map<String, String>> = context.dataStore.data.map { prefs ->
@@ -235,6 +236,16 @@ class FavoritesRepository(private val context: Context) {
         }
     }
 
+    val drawerAutoReturnSecondsFlow: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] ?: 15).coerceIn(0, 120)
+    }
+
+    suspend fun setDrawerAutoReturnSeconds(seconds: Int) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] = seconds.coerceIn(0, 120)
+        }
+    }
+
     val appLaunchCountsFlow: Flow<Map<String, Int>> = context.dataStore.data.map { prefs ->
         val raw = prefs[KEY_APP_LAUNCH_COUNTS] ?: ""
         parseCustomIcons(raw).mapNotNull { (k, v) ->
@@ -293,9 +304,11 @@ class FavoritesRepository(private val context: Context) {
     }
 
     suspend fun unhideApp(appKey: String) {
+        val componentPrefix = appKey.substringBefore('#')
         context.dataStore.edit { prefs ->
             val current = (prefs[KEY_HIDDEN_APPS] ?: emptySet()).toMutableSet()
             current.remove(appKey)
+            current.removeAll { it.substringBefore('#') == componentPrefix }
             prefs[KEY_HIDDEN_APPS] = current
         }
     }
@@ -657,6 +670,7 @@ class FavoritesRepository(private val context: Context) {
             appLongPressDelayMs = (prefs[KEY_APP_LONG_PRESS_DELAY_MS] ?: 500).coerceIn(250, 2000),
             smoothWaveScroll = prefs[KEY_SMOOTH_WAVE_SCROLL] ?: true,
             smoothWaveShift = prefs[KEY_SMOOTH_WAVE_SHIFT] ?: true,
+            drawerAutoReturnSeconds = (prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] ?: 15).coerceIn(0, 120),
             showClock = prefs[KEY_SHOW_CLOCK] ?: true,
             clockSizeSp = (prefs[KEY_CLOCK_SIZE_SP] ?: 52).coerceIn(28, 84),
             showDate = prefs[KEY_SHOW_DATE] ?: true,
@@ -714,6 +728,7 @@ class FavoritesRepository(private val context: Context) {
             prefs[KEY_APP_LONG_PRESS_DELAY_MS] = data.appLongPressDelayMs.coerceIn(250, 2000)
             prefs[KEY_SMOOTH_WAVE_SCROLL] = data.smoothWaveScroll
             prefs[KEY_SMOOTH_WAVE_SHIFT] = data.smoothWaveShift
+            prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] = data.drawerAutoReturnSeconds.coerceIn(0, 120)
             prefs[KEY_SHOW_CLOCK] = data.showClock
             prefs[KEY_CLOCK_SIZE_SP] = data.clockSizeSp.coerceIn(28, 84)
             prefs[KEY_SHOW_DATE] = data.showDate

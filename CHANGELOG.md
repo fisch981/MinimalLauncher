@@ -6,6 +6,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.0] - 2026-12-01
+
+### Deutsch
+- **Ausgeblendete Apps in der Suche finden & verwalten:** Die App-Suche findet ab sofort auch ausgeblendete Apps und markiert sie dezent mit einem monochromen *Ausgeblendet*-Hinweis. Ein langes Drücken auf ein Suchergebnis öffnet das normale Kontextmenü (inkl. *App wieder einblenden*).
+- **Automatische Rückkehr aus der App-Liste zu den Favoriten:** Unter *Einstellungen → Homescreen & Apps* lässt sich über *Automatisch zu Favoriten zurück* eine Inaktivitätszeit (`5–120 s` oder `Aus`, Standard: `15 s`) festlegen, nach der der Launcher aus der App-Liste selbstständig auf den Favoriten-Homescreen zurückwechselt.
+
+### English
+- **Search & Manage Hidden Apps:** App search now also includes hidden apps with a subtle monochrome *Hidden* badge. Long-pressing any search result opens the standard context menu (with *Unhide app* for hidden apps).
+- **Configurable Auto-Return from App List to Favorites:** Added an *Auto-return to Favorites* slider under *Settings → Home Screen & Apps* (`5–120 s` or `Off`, default `15 s`) that automatically returns from the app list to Favorites after inactivity.
+
+---
+
 ## [1.1.12] - 2026-11-30
 
 ### Deutsch

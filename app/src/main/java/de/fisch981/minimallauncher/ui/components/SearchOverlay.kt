@@ -47,13 +47,16 @@ import de.fisch981.minimallauncher.ui.theme.PureWhite
 @Composable
 fun SearchOverlay(
     allApps: List<AppItem>,
+    hiddenApps: List<AppItem> = emptyList(),
     onAppClick: (AppItem) -> Unit,
+    onAppLongClick: (AppItem) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onClose: () -> Unit,
     showAppIcons: Boolean = true,
     appFontFamily: FontFamily = FontFamily.SansSerif,
     appFontSizeSp: Int = 17,
     appRowSpacingDp: Int = 8,
+    longPressDelayMs: Int = 500,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
@@ -68,14 +71,20 @@ fun SearchOverlay(
         query.isNotBlank() && ("einstellungen".contains(query.lowercase()) || "settings".contains(query.lowercase()) || "minimal".contains(query.lowercase()))
     }
 
-    val filteredApps = remember(query, allApps) {
+    val filteredApps = remember(query, allApps, hiddenApps) {
         if (query.isBlank()) {
             emptyList()
         } else {
-            allApps.filter {
-                it.label.contains(query, ignoreCase = true) ||
-                    it.originalLabel.contains(query, ignoreCase = true)
-            }
+            (allApps + hiddenApps)
+                .filter {
+                    it.label.contains(query, ignoreCase = true) ||
+                        it.originalLabel.contains(query, ignoreCase = true)
+                }
+                .distinctBy { it.key }
+                .sortedWith(
+                    compareBy<AppItem> { it.isHidden }
+                        .thenBy { it.label.lowercase() }
+                )
         }
     }
 
@@ -190,11 +199,12 @@ fun SearchOverlay(
                     app = app,
                     notifications = emptyList(),
                     onClick = { onAppClick(app) },
-                    onLongClick = { onAppClick(app) },
+                    onLongClick = { onAppLongClick(app) },
                     showIcon = showAppIcons,
                     fontFamily = appFontFamily,
                     fontSizeSp = appFontSizeSp,
-                    verticalPaddingDp = appRowSpacingDp
+                    verticalPaddingDp = appRowSpacingDp,
+                    longPressDelayMs = longPressDelayMs
                 )
             }
         }
