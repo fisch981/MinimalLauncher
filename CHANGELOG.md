@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.2] - 2026-12-01
+
+### Deutsch
+- **Deutlich bewussteres „Nach oben wischen“:** Die Auslöseschwelle der Geste *Nach oben wischen* auf dem Homescreen wurde auf mindestens `180 dp` bzw. `22 %` der Bildschirmhöhe (bei strengerer vertikaler Richtungsprüfung `1.5×`) angehoben, sodass die Geste nicht mehr versehentlich zu früh auslöst.
+
+### English
+- **Deliberate Swipe-Up Gesture Threshold:** Raised the Home Screen swipe-up trigger distance to `max(180 dp, 22% of viewport height)` with stricter verticality (`1.5×`) so accidental short upward swipes no longer trigger prematurely.
+
+---
+
 ## [1.2.1] - 2026-12-01
 
 ### Deutsch

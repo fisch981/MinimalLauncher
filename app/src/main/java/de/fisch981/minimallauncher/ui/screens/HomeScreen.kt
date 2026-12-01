@@ -434,7 +434,10 @@ fun HomeScreen(
             val leftWaveGuardPx = with(density) { if (hasLeftWave) 62.dp.toPx() else 0f }
             val rightWaveGuardPx = with(density) { if (hasRightWave) 62.dp.toPx() else 0f }
             val swipeDownTriggerDistancePx = with(density) { 64.dp.toPx() }
-            val swipeUpTriggerDistancePx = with(density) { 112.dp.toPx() }
+            val swipeUpTriggerDistancePx = maxOf(
+                with(density) { 180.dp.toPx() },
+                drawerViewportHeightPx * 0.22f
+            )
             val verticalSwipeEnabled =
                 homeSwipeDownAction != HomeGestureAction.NONE || homeSwipeUpAction != HomeGestureAction.NONE
 
@@ -504,7 +507,13 @@ fun HomeScreen(
             }
 
             val verticalSwipeModifier = if (verticalSwipeEnabled) {
-                Modifier.pointerInput(homeSwipeDownAction, homeSwipeUpAction, hasLeftWave, hasRightWave) {
+                Modifier.pointerInput(
+                    homeSwipeDownAction,
+                    homeSwipeUpAction,
+                    hasLeftWave,
+                    hasRightWave,
+                    drawerViewportHeightPx
+                ) {
                     val touchSlop = viewConfiguration.touchSlop
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -545,7 +554,7 @@ fun HomeScreen(
                                     val isVerticalDown =
                                         dy > 0f && canTriggerDown && abs(dy) > abs(dx) * 1.35f
                                     val isVerticalUp =
-                                        dy < 0f && canTriggerUp && abs(dy) > abs(dx) * 1.35f
+                                        dy < 0f && canTriggerUp && abs(dy) > abs(dx) * 1.5f
                                     if (isVerticalDown || isVerticalUp) {
                                         lockedVertical = true
                                         change.consume()
