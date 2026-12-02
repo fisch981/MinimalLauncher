@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.3] - 2026-12-02
+
+### Deutsch
+- **Keine Unter-App-Zahl (`+N`) mehr in der App-Liste:** Die Anzeige der Anzahl enthaltener Unter-Apps am rechten Rand von App-Einträgen wurde entfernt; Pop-up-Ordner selbst bleiben im Kontextmenü vollständig erhalten.
+
+### English
+- **Removed `+N` Sub-App Count Indicator:** Removed the sub-app count (`+N`) badge on the right edge of app list items while keeping pop-up folders fully intact in the context menu.
+
+---
+
 ## [1.2.2] - 2026-12-01
 
 ### Deutsch

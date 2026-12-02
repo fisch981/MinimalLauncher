@@ -61,7 +61,6 @@ import de.fisch981.minimallauncher.ui.theme.BorderDark
 import de.fisch981.minimallauncher.ui.theme.DarkSurfaceVariant
 import de.fisch981.minimallauncher.ui.theme.GrayLight
 import de.fisch981.minimallauncher.ui.theme.GrayMedium
-import de.fisch981.minimallauncher.ui.theme.GrayMuted
 import de.fisch981.minimallauncher.ui.theme.LocalAppStrings
 import de.fisch981.minimallauncher.ui.theme.PureBlack
 import de.fisch981.minimallauncher.ui.theme.PureWhite
@@ -447,18 +446,6 @@ fun AppListItem(
                         }
                     }
                 }
-            }
-
-            // Sub-apps / Folder indicator
-            if (app.subApps.isNotEmpty()) {
-                Text(
-                    text = "+${app.subApps.size}",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = fontFamily,
-                    color = GrayMuted,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
             }
         }
         }
