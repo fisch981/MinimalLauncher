@@ -895,6 +895,32 @@ fun HomeScreen(
             )
         }
 
+        // Search Overlay (placed before AppPopupSheet & dialogs so popups always render above search)
+        if (isSearchOpen) {
+            SearchOverlay(
+                allApps = uiState.allApps,
+                hiddenApps = uiState.hiddenApps,
+                onAppClick = { app ->
+                    viewModel.setSearchOpen(false)
+                    viewModel.launchApp(app)
+                },
+                onAppLongClick = { app ->
+                    viewModel.openPopup(app)
+                },
+                onOpenSettings = {
+                    viewModel.setSearchOpen(false)
+                    viewModel.setSettingsOpen(true)
+                },
+                onUserActivity = { drawerInteractionTick++ },
+                onClose = { viewModel.setSearchOpen(false) },
+                showAppIcons = showAppIcons,
+                appFontFamily = appFontFamily,
+                appFontSizeSp = appFontSizeSp,
+                appRowSpacingDp = appRowSpacingDp,
+                longPressDelayMs = appLongPressDelayMs
+            )
+        }
+
         // App Popup Sheet
         val currentApp = selectedAppForPopup
         if (currentApp != null) {
@@ -950,7 +976,9 @@ fun HomeScreen(
         // Pop-up Folder Editor Dialog
         val folderApp = appForFolderEditing
         if (folderApp != null) {
-            val latestFolderApp = uiState.allApps.firstOrNull { it.key == folderApp.key } ?: folderApp
+            val latestFolderApp = uiState.allApps.firstOrNull { it.key == folderApp.key }
+                ?: uiState.hiddenApps.firstOrNull { it.key == folderApp.key }
+                ?: folderApp
             FavoritesSelectionDialog(
                 allApps = uiState.allApps.filter { it.key != latestFolderApp.key },
                 favoriteKeys = latestFolderApp.subApps.map { it.key }.toSet(),
@@ -979,32 +1007,6 @@ fun HomeScreen(
                 onToggleFavorite = { viewModel.toggleFavorite(it) },
                 onDismiss = { viewModel.setManageFavoritesOpen(false) },
                 fontFamily = appFontFamily
-            )
-        }
-
-        // Search Overlay
-        if (isSearchOpen) {
-            SearchOverlay(
-                allApps = uiState.allApps,
-                hiddenApps = uiState.hiddenApps,
-                onAppClick = { app ->
-                    viewModel.setSearchOpen(false)
-                    viewModel.launchApp(app)
-                },
-                onAppLongClick = { app ->
-                    viewModel.openPopup(app)
-                },
-                onOpenSettings = {
-                    viewModel.setSearchOpen(false)
-                    viewModel.setSettingsOpen(true)
-                },
-                onUserActivity = { drawerInteractionTick++ },
-                onClose = { viewModel.setSearchOpen(false) },
-                showAppIcons = showAppIcons,
-                appFontFamily = appFontFamily,
-                appFontSizeSp = appFontSizeSp,
-                appRowSpacingDp = appRowSpacingDp,
-                longPressDelayMs = appLongPressDelayMs
             )
         }
 

@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.4] - 2026-12-10
+
+### Deutsch
+- **Absturz bei langem Drücken in der Suche behoben:** Beim langen Drücken auf ausgeblendete (und sichtbare) Apps in den Suchergebnissen werden Suchfeld-Fokus und Tastatur (IME) nun sauber geschlossen, bevor das Kontextmenü (`AppPopupSheet`) geöffnet wird. Zudem nutzt das Bottom-Sheet entkoppelte `WindowInsets.navigationBars`, rendert in `HomeScreen` korrekt über der Suche und lädt App-Shortcuts sicher im Hintergrund (`Dispatchers.IO`).
+
+### English
+- **Fixed Crash on Long-Press in Search Results:** Long-pressing hidden (or visible) apps in search results now cleanly clears search focus and hides the soft keyboard (IME) before opening `AppPopupSheet`. The bottom sheet also decouples its `contentWindowInsets` from IME insets, renders above `SearchOverlay` in `HomeScreen`, and loads app shortcuts safely on `Dispatchers.IO`.
+
+---
+
 ## [1.2.3] - 2026-12-02
 
 ### Deutsch

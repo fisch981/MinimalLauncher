@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -94,6 +96,7 @@ fun AppPopupSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = DarkSurface,
+        contentWindowInsets = { WindowInsets.navigationBars },
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         dragHandle = {
             Box(
@@ -116,9 +119,10 @@ fun AppPopupSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(bottom = 16.dp)
             ) {
-                if (app.icon != null) {
+                val appIcon = remember(app.icon) { app.icon?.takeIf { !it.isRecycled }?.asImageBitmap() }
+                if (appIcon != null) {
                     Image(
-                        bitmap = app.icon.asImageBitmap(),
+                        bitmap = appIcon,
                         contentDescription = app.label,
                         modifier = Modifier.size(44.dp)
                     )
@@ -163,9 +167,10 @@ fun AppPopupSheet(
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (subApp.icon != null) {
+                        val subAppIcon = remember(subApp.icon) { subApp.icon?.takeIf { !it.isRecycled }?.asImageBitmap() }
+                        if (subAppIcon != null) {
                             Image(
-                                bitmap = subApp.icon.asImageBitmap(),
+                                bitmap = subAppIcon,
                                 contentDescription = subApp.label,
                                 modifier = Modifier.size(28.dp)
                             )
@@ -204,9 +209,10 @@ fun AppPopupSheet(
                             .padding(vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (shortcut.icon != null) {
+                        val shortcutIcon = remember(shortcut.icon) { shortcut.icon?.takeIf { !it.isRecycled }?.asImageBitmap() }
+                        if (shortcutIcon != null) {
                             Image(
-                                bitmap = shortcut.icon.asImageBitmap(),
+                                bitmap = shortcutIcon,
                                 contentDescription = shortcut.shortLabel,
                                 modifier = Modifier.size(24.dp)
                             )

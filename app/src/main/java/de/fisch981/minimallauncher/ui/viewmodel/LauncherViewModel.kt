@@ -562,8 +562,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun openPopup(app: AppItem) {
         _selectedAppForPopup.value = app
+        _selectedAppShortcuts.value = emptyList()
         viewModelScope.launch {
-            _selectedAppShortcuts.value = appRepository.getAppShortcuts(app)
+            val shortcuts = try {
+                withContext(Dispatchers.IO) {
+                    appRepository.getAppShortcuts(app)
+                }
+            } catch (_: Throwable) {
+                emptyList()
+            }
+            if (_selectedAppForPopup.value?.key == app.key) {
+                _selectedAppShortcuts.value = shortcuts
+            }
         }
     }
 

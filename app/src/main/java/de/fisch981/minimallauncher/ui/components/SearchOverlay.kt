@@ -27,12 +27,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +47,8 @@ import de.fisch981.minimallauncher.ui.theme.GrayMedium
 import de.fisch981.minimallauncher.ui.theme.LocalAppStrings
 import de.fisch981.minimallauncher.ui.theme.PureBlack
 import de.fisch981.minimallauncher.ui.theme.PureWhite
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun SearchOverlay(
@@ -64,10 +69,18 @@ fun SearchOverlay(
     val strings = LocalAppStrings.current
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val coroutineScope = rememberCoroutineScope()
     val searchListState = rememberLazyListState()
 
+    fun dismissKeyboardAndFocus() {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+    }
+
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        runCatching { focusRequester.requestFocus() }
     }
 
     LaunchedEffect(query) {
@@ -114,7 +127,12 @@ fun SearchOverlay(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onClose) {
+            IconButton(
+                onClick = {
+                    dismissKeyboardAndFocus()
+                    onClose()
+                }
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = strings.back,
@@ -176,6 +194,7 @@ fun SearchOverlay(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
+                                dismissKeyboardAndFocus()
                                 onClose()
                                 onOpenSettings()
                             }
@@ -212,8 +231,17 @@ fun SearchOverlay(
                 AppListItem(
                     app = app,
                     notifications = emptyList(),
-                    onClick = { onAppClick(app) },
-                    onLongClick = { onAppLongClick(app) },
+                    onClick = {
+                        dismissKeyboardAndFocus()
+                        onAppClick(app)
+                    },
+                    onLongClick = {
+                        dismissKeyboardAndFocus()
+                        coroutineScope.launch {
+                            delay(80L)
+                            onAppLongClick(app)
+                        }
+                    },
                     showIcon = showAppIcons,
                     fontFamily = appFontFamily,
                     fontSizeSp = appFontSizeSp,
