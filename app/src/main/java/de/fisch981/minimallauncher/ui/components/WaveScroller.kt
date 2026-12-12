@@ -53,6 +53,8 @@ fun WaveScroller(
     onScrubFinished: () -> Unit = {},
     onTouchStateChanged: (Boolean) -> Unit = {},
     idleAlphaPercent: Int = 40,
+    customHeightEnabled: Boolean = false,
+    heightPercent: Int = 70,
     fontFamily: FontFamily = FontFamily.SansSerif,
     letterFontSizeSp: Int = 11,
     modifier: Modifier = Modifier
@@ -104,13 +106,19 @@ fun WaveScroller(
         }
     }
 
+    val effectiveHeightFraction = if (customHeightEnabled) {
+        heightPercent.coerceIn(40, 100) / 100f
+    } else {
+        1f
+    }
+
     Box(
         modifier = modifier
-            .fillMaxHeight()
+            .fillMaxHeight(effectiveHeightFraction)
             .graphicsLayer { clip = false }
             .padding(
-                top = 40.dp,
-                bottom = 40.dp
+                top = if (customHeightEnabled) 8.dp else 40.dp,
+                bottom = if (customHeightEnabled) 24.dp else 40.dp
             )
     ) {
         BoxWithConstraints(
@@ -167,7 +175,7 @@ fun WaveScroller(
             val slotHeightPx = if (alphabet.isNotEmpty()) totalHeightPx / alphabet.size else 1f
             val slotHeightDp = with(density) { slotHeightPx.toDp() }
 
-            val sigma = with(density) { 44.dp.toPx() }
+            val sigma = with(density) { (44f * (0.65f + 0.35f * effectiveHeightFraction)).dp.toPx() }
             val maxHorizontalOffset = with(density) { 54.dp.toPx() }
             val maxScale = 1.55f
 

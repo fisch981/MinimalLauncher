@@ -146,6 +146,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val waveIdleAlphaPercent: StateFlow<Int> = favoritesRepository.waveIdleAlphaPercentFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, 40)
 
+    val waveCustomHeightEnabled: StateFlow<Boolean> = favoritesRepository.waveCustomHeightEnabledFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val waveHeightPercent: StateFlow<Int> = favoritesRepository.waveHeightPercentFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 70)
+
     val appLanguage: StateFlow<AppLanguage> = favoritesRepository.appLanguageFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppLanguage.SYSTEM)
 
@@ -856,6 +862,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun setWaveIdleAlphaPercent(percent: Int) {
         viewModelScope.launch {
             favoritesRepository.setWaveIdleAlphaPercent(percent)
+        }
+    }
+
+    fun toggleWaveCustomHeight(enabled: Boolean) {
+        viewModelScope.launch {
+            favoritesRepository.setWaveCustomHeightEnabled(enabled)
+        }
+    }
+
+    fun setWaveHeightPercent(percent: Int) {
+        viewModelScope.launch {
+            favoritesRepository.setWaveHeightPercent(percent)
         }
     }
 

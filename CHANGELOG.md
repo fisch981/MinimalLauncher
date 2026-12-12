@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.5.0] - 2026-12-12
+
+### Deutsch
+- **Optionale Höhenbegrenzung der Alphabet-Welle:** Unter *Icons & Alphabet-Welle* kann die Welle nun optional auf einen prozentualen Bereich vom unteren Bildschirmrand nach oben (`40 % – 100 %`, Standard bei Aktivierung `70 %`) begrenzt werden – ideal für komfortable Einhand-Bedienung mit dem Daumen. Standardmäßig bleibt die klassische Vollbild-Höhe aktiv und lässt sich über den Schalter jederzeit sofort wiederherstellen.
+
+### English
+- **Optional Alphabet Wave Height Limit:** Under *Icons & Alphabet Wave*, the wave can now optionally be anchored to the bottom edge and limited to a custom percentage of screen height (`40% – 100%`, default `70%` when enabled) for easier one-handed thumb reach. Classic full-screen height remains the default and can be restored anytime with a single toggle.
+
+---
+
 ## [1.4.0] - 2026-12-12
 
 ### Deutsch

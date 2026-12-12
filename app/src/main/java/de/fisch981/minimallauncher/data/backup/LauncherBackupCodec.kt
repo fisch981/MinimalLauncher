@@ -9,6 +9,8 @@ data class LauncherBackupData(
     val hiddenApps: Set<String> = emptySet(),
     val scrollerSide: String = "RIGHT",
     val waveIdleAlphaPercent: Int = 40,
+    val waveCustomHeightEnabled: Boolean = false,
+    val waveHeightPercent: Int = 70,
     val appLanguage: String = "system",
     val appFont: String = "system",
     val clockDateFont: String = "system",
@@ -63,6 +65,8 @@ object LauncherBackupCodec {
         appendStringListField(sb, "hiddenApps", data.hiddenApps.toList(), indent = 2, trailingComma = true)
         appendField(sb, "scrollerSide", data.scrollerSide, indent = 2, trailingComma = true)
         appendIntField(sb, "waveIdleAlphaPercent", data.waveIdleAlphaPercent, indent = 2, trailingComma = true)
+        appendBoolField(sb, "waveCustomHeightEnabled", data.waveCustomHeightEnabled, indent = 2, trailingComma = true)
+        appendIntField(sb, "waveHeightPercent", data.waveHeightPercent, indent = 2, trailingComma = true)
         appendField(sb, "appLanguage", data.appLanguage, indent = 2, trailingComma = true)
         appendField(sb, "appFont", data.appFont, indent = 2, trailingComma = true)
         appendField(sb, "clockDateFont", data.clockDateFont, indent = 2, trailingComma = true)
@@ -123,6 +127,8 @@ object LauncherBackupCodec {
             hiddenApps = asStringList(root["hiddenApps"]).toSet(),
             scrollerSide = (root["scrollerSide"] as? String)?.takeIf { it.isNotBlank() } ?: "RIGHT",
             waveIdleAlphaPercent = ((root["waveIdleAlphaPercent"] as? Number)?.toInt() ?: 40).coerceIn(0, 100),
+            waveCustomHeightEnabled = (root["waveCustomHeightEnabled"] as? Boolean) ?: false,
+            waveHeightPercent = ((root["waveHeightPercent"] as? Number)?.toInt() ?: 70).coerceIn(40, 100),
             appLanguage = (root["appLanguage"] as? String)?.takeIf { it.isNotBlank() } ?: "system",
             appFont = (root["appFont"] as? String)?.takeIf { it.isNotBlank() } ?: "system",
             clockDateFont = (root["clockDateFont"] as? String)?.takeIf { it.isNotBlank() } ?: "system",

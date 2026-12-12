@@ -19,6 +19,8 @@ class LauncherBackupCodecTest {
             hiddenApps = setOf("com.example.hidden/com.example.hidden.Launcher#0"),
             scrollerSide = "BOTH",
             waveIdleAlphaPercent = 25,
+            waveCustomHeightEnabled = true,
+            waveHeightPercent = 65,
             appLanguage = "de",
             appFont = "serif",
             clockDateFont = "condensed",
@@ -77,6 +79,8 @@ class LauncherBackupCodecTest {
         assertEquals(original.hiddenApps, decoded.hiddenApps)
         assertEquals("BOTH", decoded.scrollerSide)
         assertEquals(25, decoded.waveIdleAlphaPercent)
+        assertTrue(decoded.waveCustomHeightEnabled)
+        assertEquals(65, decoded.waveHeightPercent)
         assertEquals("de", decoded.appLanguage)
         assertEquals("serif", decoded.appFont)
         assertEquals("condensed", decoded.clockDateFont)

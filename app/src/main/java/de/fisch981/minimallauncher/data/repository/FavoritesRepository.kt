@@ -38,6 +38,8 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_RIGHT_WAVE_COUNT = intPreferencesKey("right_wave_usage_count")
         private val KEY_APP_LAUNCH_COUNTS = stringPreferencesKey("app_launch_counts")
         private val KEY_WAVE_IDLE_ALPHA = intPreferencesKey("wave_idle_alpha_percent")
+        private val KEY_WAVE_CUSTOM_HEIGHT_ENABLED = booleanPreferencesKey("wave_custom_height_enabled")
+        private val KEY_WAVE_HEIGHT_PERCENT = intPreferencesKey("wave_height_percent")
         private val KEY_APP_LANGUAGE = stringPreferencesKey("app_language")
         private val KEY_SHOW_CLOCK = booleanPreferencesKey("show_clock")
         private val KEY_CLOCK_SIZE_SP = intPreferencesKey("clock_size_sp")
@@ -250,6 +252,14 @@ class FavoritesRepository(private val context: Context) {
 
     val waveIdleAlphaPercentFlow: Flow<Int> = context.dataStore.data.map { prefs ->
         (prefs[KEY_WAVE_IDLE_ALPHA] ?: 40).coerceIn(0, 100)
+    }
+
+    val waveCustomHeightEnabledFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_WAVE_CUSTOM_HEIGHT_ENABLED] ?: false
+    }
+
+    val waveHeightPercentFlow: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_WAVE_HEIGHT_PERCENT] ?: 70).coerceIn(40, 100)
     }
 
     val appLanguageFlow: Flow<AppLanguage> = context.dataStore.data.map { prefs ->
@@ -547,6 +557,18 @@ class FavoritesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setWaveCustomHeightEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_WAVE_CUSTOM_HEIGHT_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setWaveHeightPercent(percent: Int) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_WAVE_HEIGHT_PERCENT] = percent.coerceIn(40, 100)
+        }
+    }
+
     suspend fun setAppLanguage(language: AppLanguage) {
         context.dataStore.edit { prefs ->
             prefs[KEY_APP_LANGUAGE] = language.code
@@ -715,6 +737,8 @@ class FavoritesRepository(private val context: Context) {
             hiddenApps = prefs[KEY_HIDDEN_APPS] ?: emptySet(),
             scrollerSide = side.name,
             waveIdleAlphaPercent = (prefs[KEY_WAVE_IDLE_ALPHA] ?: 40).coerceIn(0, 100),
+            waveCustomHeightEnabled = prefs[KEY_WAVE_CUSTOM_HEIGHT_ENABLED] ?: false,
+            waveHeightPercent = (prefs[KEY_WAVE_HEIGHT_PERCENT] ?: 70).coerceIn(40, 100),
             appLanguage = AppLanguage.fromCode(prefs[KEY_APP_LANGUAGE]).code,
             appFont = LauncherFont.fromCode(prefs[KEY_APP_FONT]).code,
             clockDateFont = LauncherFont.fromCode(prefs[KEY_CLOCK_DATE_FONT]).code,
@@ -775,6 +799,8 @@ class FavoritesRepository(private val context: Context) {
             prefs[KEY_RIGHT_HANDED] = (side != ScrollerSide.LEFT)
 
             prefs[KEY_WAVE_IDLE_ALPHA] = data.waveIdleAlphaPercent.coerceIn(0, 100)
+            prefs[KEY_WAVE_CUSTOM_HEIGHT_ENABLED] = data.waveCustomHeightEnabled
+            prefs[KEY_WAVE_HEIGHT_PERCENT] = data.waveHeightPercent.coerceIn(40, 100)
             prefs[KEY_APP_LANGUAGE] = AppLanguage.fromCode(data.appLanguage).code
             prefs[KEY_APP_FONT] = LauncherFont.fromCode(data.appFont).code
             prefs[KEY_CLOCK_DATE_FONT] = LauncherFont.fromCode(data.clockDateFont).code

@@ -260,7 +260,7 @@ fun SettingsScreen(
                 item {
                     Spacer(modifier = Modifier.height(32.dp))
                     Text(
-                        text = "MinimalLauncher v1.4.0",
+                        text = "MinimalLauncher v1.5.0",
                         color = GrayMedium,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(bottom = 32.dp)
@@ -792,6 +792,8 @@ private fun IconsWaveSubScreen(
     val showAppIcons by viewModel.showAppIcons.collectAsState()
     val scrollerSide by viewModel.scrollerSide.collectAsState()
     val waveIdleAlphaPercent by viewModel.waveIdleAlphaPercent.collectAsState()
+    val waveCustomHeightEnabled by viewModel.waveCustomHeightEnabled.collectAsState()
+    val waveHeightPercent by viewModel.waveHeightPercent.collectAsState()
     val smoothWaveScroll by viewModel.smoothWaveScroll.collectAsState()
     val smoothWaveShift by viewModel.smoothWaveShift.collectAsState()
     val isLinesInstalled = viewModel.iconPackManager.isLinesPackInstalled()
@@ -923,6 +925,60 @@ private fun IconsWaveSubScreen(
                         inactiveTrackColor = DarkSurfaceVariant
                     )
                 )
+            }
+
+            HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 8.dp))
+
+            SettingSwitchItem(
+                title = strings.waveCustomHeightTitle,
+                subtitle = strings.waveCustomHeightSubtitle,
+                checked = waveCustomHeightEnabled,
+                onCheckedChange = { viewModel.toggleWaveCustomHeight(it) }
+            )
+
+            if (waveCustomHeightEnabled) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            strings.waveHeightPercentTitle,
+                            color = PureWhite,
+                            fontSize = 15.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "${waveHeightPercent}%",
+                            color = PureWhite,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        strings.waveHeightPercentSubtitle,
+                        color = GrayMedium,
+                        fontSize = 12.sp
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Slider(
+                        value = waveHeightPercent.toFloat(),
+                        onValueChange = { viewModel.setWaveHeightPercent(it.roundToInt()) },
+                        valueRange = 40f..100f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = PureWhite,
+                            activeTrackColor = PureWhite,
+                            inactiveTrackColor = DarkSurfaceVariant
+                        )
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(24.dp))
         }

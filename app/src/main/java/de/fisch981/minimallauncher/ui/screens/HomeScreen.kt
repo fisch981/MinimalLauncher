@@ -120,6 +120,8 @@ fun HomeScreen(
     val hasLeftWave = scrollerSide.hasLeft
     val hasRightWave = scrollerSide.hasRight
     val waveIdleAlphaPercent by viewModel.waveIdleAlphaPercent.collectAsState()
+    val waveCustomHeightEnabled by viewModel.waveCustomHeightEnabled.collectAsState()
+    val waveHeightPercent by viewModel.waveHeightPercent.collectAsState()
     val showClock by viewModel.showClock.collectAsState()
     val clockSizeSp by viewModel.clockSizeSp.collectAsState()
     val showDate by viewModel.showDate.collectAsState()
@@ -940,10 +942,12 @@ fun HomeScreen(
                     if (touching) viewModel.recordWaveUsage(isRightSide = false)
                 },
                 idleAlphaPercent = waveIdleAlphaPercent,
+                customHeightEnabled = waveCustomHeightEnabled,
+                heightPercent = waveHeightPercent,
                 fontFamily = waveFontFamily,
                 letterFontSizeSp = waveFontSizeSp,
                 modifier = Modifier
-                    .align(Alignment.CenterStart)
+                    .align(if (waveCustomHeightEnabled) Alignment.BottomStart else Alignment.CenterStart)
                     .graphicsLayer { clip = false }
             )
         }
@@ -959,10 +963,12 @@ fun HomeScreen(
                     if (touching) viewModel.recordWaveUsage(isRightSide = true)
                 },
                 idleAlphaPercent = waveIdleAlphaPercent,
+                customHeightEnabled = waveCustomHeightEnabled,
+                heightPercent = waveHeightPercent,
                 fontFamily = waveFontFamily,
                 letterFontSizeSp = waveFontSizeSp,
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
+                    .align(if (waveCustomHeightEnabled) Alignment.BottomEnd else Alignment.CenterEnd)
                     .graphicsLayer { clip = false }
             )
         }
