@@ -6,6 +6,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.3.0] - 2026-12-12
+
+### Deutsch
+- **Integrierter Auto-Updater über GitHub Releases:** MinimalLauncher prüft nun direkt über die öffentlichen GitHub Releases (`fisch981/MinimalLauncher`, mit `ETag`-Caching ohne API-Limit-Verschwendung) einmal täglich per `WorkManager` auf neue stabile Versionen.
+- **Automatischer Vorabdownload im WLAN:** Im ungetakteten WLAN kann die neue Release-APK automatisch in den App-Cache vorgeladen werden, sodass der System-Installer beim Tippen sofort startet (`FileProvider`). Alte Cache-APKs werden nach der Aktualisierung automatisch bereinigt.
+- **Monochrome Benachrichtigung & Homescreen-Hinweis:** Verfügbare Updates werden optional über eine dezente System-Benachrichtigung sowie einen einzeiligen, pro Version ausblendbaren Homescreen-Hinweis gemeldet. Tippen öffnet den neuen `UpdateDialog` mit Versionshinweisen und Fortschrittsanzeige.
+- **Neuer Abschnitt „App-Updates“:** Unter *System, Sprache & Sicherung* stehen Statusanzeige, manuelle Prüfung (*Jetzt prüfen*) sowie die drei Schalter für tägliche Prüfung, WLAN-Vorabdownload und Benachrichtigungen bereit.
+
+### English
+- **Built-in GitHub Releases Auto-Updater:** MinimalLauncher now checks `fisch981/MinimalLauncher` public GitHub Releases once daily via `WorkManager` (using `ETag` conditional requests) for new stable releases.
+- **Automatic Wi-Fi Pre-Download:** On unmetered Wi-Fi, the new release APK can be pre-downloaded into the app cache so the Android system installer launches immediately via `FileProvider`. Stale cached APKs are cleaned up automatically after updating.
+- **Monochrome Notification & Homescreen Hint:** Available updates are surfaced via an optional monochrome system notification and a subtle, per-version dismissible homescreen hint. Tapping opens `UpdateDialog` with release notes and download progress.
+- **New "App Updates" Section:** Added status, manual check (*Check now*), and toggles for daily background checks, Wi-Fi pre-download, and notifications under *System, Language & Backup*.
+
+---
+
 ## [1.2.4] - 2026-12-10
 
 ### Deutsch

@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Process
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.fisch981.minimallauncher.BuildConfig
 import de.fisch981.minimallauncher.data.backup.LauncherBackupCodec
 import de.fisch981.minimallauncher.data.model.AppItem
 import de.fisch981.minimallauncher.data.model.AppNotificationItem
@@ -23,6 +24,13 @@ import de.fisch981.minimallauncher.data.repository.StartupCache
 import de.fisch981.minimallauncher.data.repository.WaveUsageStats
 import de.fisch981.minimallauncher.data.service.LauncherNotificationService
 import de.fisch981.minimallauncher.data.service.MediaSessionHelper
+import de.fisch981.minimallauncher.data.update.AppUpdateChecker
+import de.fisch981.minimallauncher.data.update.AppUpdateInstaller
+import de.fisch981.minimallauncher.data.update.AppUpdateNotifier
+import de.fisch981.minimallauncher.data.update.AppUpdateRelease
+import de.fisch981.minimallauncher.data.update.AppUpdateScheduler
+import de.fisch981.minimallauncher.data.update.AppUpdateUiState
+import de.fisch981.minimallauncher.data.update.UpdateCheckResult
 import de.fisch981.minimallauncher.ui.theme.AppLanguage
 import de.fisch981.minimallauncher.ui.theme.LauncherFont
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +43,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -175,6 +184,23 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     val drawerAutoReturnSeconds: StateFlow<Int> = favoritesRepository.drawerAutoReturnSecondsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, 15)
+
+    val autoUpdateCheck: StateFlow<Boolean> = favoritesRepository.autoUpdateCheckFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    val autoDownloadOnWifi: StateFlow<Boolean> = favoritesRepository.autoDownloadWifiFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    val updateNotifications: StateFlow<Boolean> = favoritesRepository.updateNotificationsFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    private val _isUpdateDialogOpen = MutableStateFlow(false)
+    val isUpdateDialogOpen: StateFlow<Boolean> = _isUpdateDialogOpen.asStateFlow()
+
+    private val _updateUiState = MutableStateFlow(
+        AppUpdateUiState(currentVersionName = BuildConfig.VERSION_NAME)
+    )
+    val updateUiState: StateFlow<AppUpdateUiState> = _updateUiState.asStateFlow()
 
     private val _scrollToTopEvent = MutableStateFlow(0)
     val scrollToTopEvent: StateFlow<Int> = _scrollToTopEvent.asStateFlow()
@@ -375,6 +401,40 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                         }
                         lastSavedSnapshotSignature = signature
                     }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            combine(
+                favoritesRepository.cachedUpdateReleaseJsonFlow,
+                favoritesRepository.updateLastCheckedMsFlow,
+                favoritesRepository.updateDismissedVersionFlow
+            ) { releaseJson, lastCheckedMs, dismissedVersion ->
+                Triple(releaseJson, lastCheckedMs, dismissedVersion)
+            }.collectLatest { (releaseJson, lastCheckedMs, dismissedVersion) ->
+                val appContext = getApplication<Application>()
+                val parsed = AppUpdateRelease.fromJson(releaseJson)
+                val validRelease = parsed?.takeIf {
+                    AppUpdateChecker.isRemoteNewer(BuildConfig.VERSION_NAME, it.versionName)
+                }
+                if (parsed != null && validRelease == null) {
+                    favoritesRepository.clearCachedUpdateRelease()
+                }
+                val isCached = if (validRelease != null) {
+                    withContext(Dispatchers.IO) {
+                        AppUpdateChecker.isApkCached(appContext, validRelease)
+                    }
+                } else {
+                    false
+                }
+                _updateUiState.update { state ->
+                    state.copy(
+                        availableRelease = validRelease,
+                        isApkDownloaded = isCached,
+                        lastCheckedAtMs = lastCheckedMs,
+                        isDismissedOnHome = validRelease != null && dismissedVersion == validRelease.versionName
+                    )
                 }
             }
         }
@@ -910,6 +970,141 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun setDrawerAutoReturnSeconds(seconds: Int) {
         viewModelScope.launch {
             favoritesRepository.setDrawerAutoReturnSeconds(seconds)
+        }
+    }
+
+    fun setAutoUpdateCheck(enabled: Boolean) {
+        viewModelScope.launch {
+            favoritesRepository.setAutoUpdateCheck(enabled)
+            AppUpdateScheduler.sync(getApplication(), enabled)
+        }
+    }
+
+    fun setAutoDownloadOnWifi(enabled: Boolean) {
+        viewModelScope.launch {
+            favoritesRepository.setAutoDownloadWifi(enabled)
+        }
+    }
+
+    fun setUpdateNotifications(enabled: Boolean) {
+        viewModelScope.launch {
+            favoritesRepository.setUpdateNotifications(enabled)
+            if (!enabled) {
+                AppUpdateNotifier.cancelUpdateNotification(getApplication())
+            }
+        }
+    }
+
+    fun openUpdateDialog() {
+        _isUpdateDialogOpen.value = true
+    }
+
+    fun closeUpdateDialog() {
+        _isUpdateDialogOpen.value = false
+    }
+
+    fun dismissUpdateHint() {
+        val version = _updateUiState.value.availableRelease?.versionName ?: return
+        viewModelScope.launch {
+            favoritesRepository.setUpdateDismissedVersion(version)
+        }
+    }
+
+    fun checkForUpdatesNow() {
+        if (_updateUiState.value.isChecking) return
+        viewModelScope.launch {
+            _updateUiState.update { it.copy(isChecking = true, lastError = null) }
+            val appContext = getApplication<Application>()
+            val etag = favoritesRepository.updateEtagFlow.first()
+            val nowMs = System.currentTimeMillis()
+            when (val result = withContext(Dispatchers.IO) {
+                AppUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME, etag)
+            }) {
+                is UpdateCheckResult.NotModified -> {
+                    favoritesRepository.saveUpdateCheckTimestamp(nowMs)
+                    _updateUiState.update { it.copy(isChecking = false, lastCheckedAtMs = nowMs) }
+                }
+                is UpdateCheckResult.UpToDate -> {
+                    favoritesRepository.saveUpdateCheckMetadata(
+                        checkedAtMs = nowMs,
+                        etag = result.etag,
+                        releaseJson = null
+                    )
+                    AppUpdateNotifier.cancelUpdateNotification(appContext)
+                    _updateUiState.update {
+                        it.copy(
+                            isChecking = false,
+                            availableRelease = null,
+                            isApkDownloaded = false,
+                            lastCheckedAtMs = nowMs
+                        )
+                    }
+                }
+                is UpdateCheckResult.UpdateAvailable -> {
+                    favoritesRepository.saveUpdateCheckMetadata(
+                        checkedAtMs = nowMs,
+                        etag = result.etag,
+                        releaseJson = result.release.toJson()
+                    )
+                    val isCached = withContext(Dispatchers.IO) {
+                        AppUpdateChecker.isApkCached(appContext, result.release)
+                    }
+                    _updateUiState.update {
+                        it.copy(
+                            isChecking = false,
+                            availableRelease = result.release,
+                            isApkDownloaded = isCached,
+                            lastCheckedAtMs = nowMs
+                        )
+                    }
+                }
+                is UpdateCheckResult.Error -> {
+                    _updateUiState.update {
+                        it.copy(isChecking = false, lastError = result.message)
+                    }
+                }
+            }
+        }
+    }
+
+    fun downloadAndInstallUpdate(
+        onNeedUnknownSourcesPermission: (Intent) -> Unit,
+        onLaunchInstaller: (Intent) -> Unit
+    ) {
+        val release = _updateUiState.value.availableRelease ?: return
+        if (_updateUiState.value.isDownloading) return
+
+        val appContext = getApplication<Application>()
+        if (!AppUpdateInstaller.canRequestPackageInstalls(appContext)) {
+            onNeedUnknownSourcesPermission(AppUpdateInstaller.createUnknownSourcesSettingsIntent(appContext))
+            return
+        }
+
+        viewModelScope.launch {
+            _updateUiState.update {
+                it.copy(isDownloading = true, downloadProgress = 0f, lastError = null)
+            }
+            try {
+                val apkFile = withContext(Dispatchers.IO) {
+                    AppUpdateChecker.downloadApk(appContext, release) { progress ->
+                        _updateUiState.update { state ->
+                            state.copy(downloadProgress = progress)
+                        }
+                    }
+                }
+                _updateUiState.update {
+                    it.copy(isDownloading = false, downloadProgress = 1f, isApkDownloaded = true)
+                }
+                onLaunchInstaller(AppUpdateInstaller.createInstallApkIntent(appContext, apkFile))
+            } catch (e: Exception) {
+                _updateUiState.update {
+                    it.copy(
+                        isDownloading = false,
+                        downloadProgress = null,
+                        lastError = e.localizedMessage ?: e.javaClass.simpleName
+                    )
+                }
+            }
         }
     }
 

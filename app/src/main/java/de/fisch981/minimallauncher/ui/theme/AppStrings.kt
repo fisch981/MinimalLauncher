@@ -234,7 +234,38 @@ data class AppStrings(
     val hiddenAppsManageSubtitleFormat: String,
     val sectionHiddenAppsFormat: String,
     val noHiddenApps: String,
-    val unhideAppContentDesc: String
+    val unhideAppContentDesc: String,
+
+    // App Updates
+    val sectionAppUpdates: String,
+    val updateCurrentVersionFormat: String,
+    val updateCheckingLabel: String,
+    val updateUpToDateLabel: String,
+    val updateAvailableFormat: String,
+    val updateReadyFormat: String,
+    val updateLastCheckedFormat: String,
+    val updateNeverCheckedLabel: String,
+    val updateCheckNowButton: String,
+    val updateInstallButton: String,
+    val updateOpenButtonFormat: String,
+    val autoUpdateCheckTitle: String,
+    val autoUpdateCheckSubtitle: String,
+    val autoDownloadWifiTitle: String,
+    val autoDownloadWifiSubtitle: String,
+    val updateNotificationsTitle: String,
+    val updateNotificationsSubtitle: String,
+    val updateHomeHintReadyFormat: String,
+    val updateHomeHintAvailableFormat: String,
+    val updateDialogTitleFormat: String,
+    val updateDialogCurrentFormat: String,
+    val updateDialogReadyHint: String,
+    val updateDialogNoNotes: String,
+    val updateDialogDownloadingLabel: String,
+    val updateDialogInstallAction: String,
+    val updateDialogDownloadInstallAction: String,
+    val updateDialogLaterAction: String,
+    val updateInstallPermissionHint: String,
+    val updateErrorFormat: String
 ) {
     fun folderForTitle(appLabel: String): String = String.format(dateLocale, folderForFormat, appLabel)
     fun appsSelectedSubtitle(count: Int): String = String.format(dateLocale, appsSelectedFormat, count)
@@ -250,6 +281,16 @@ data class AppStrings(
     fun sectionHiddenApps(count: Int): String = String.format(dateLocale, sectionHiddenAppsFormat, count)
     fun backupExportErrorToast(error: String): String = String.format(dateLocale, backupExportErrorFormat, error)
     fun backupImportErrorToast(error: String): String = String.format(dateLocale, backupImportErrorFormat, error)
+    fun updateCurrentVersion(version: String): String = String.format(dateLocale, updateCurrentVersionFormat, version)
+    fun updateAvailableLabel(version: String): String = String.format(dateLocale, updateAvailableFormat, version)
+    fun updateReadyLabel(version: String): String = String.format(dateLocale, updateReadyFormat, version)
+    fun updateLastCheckedLabel(time: String): String = String.format(dateLocale, updateLastCheckedFormat, time)
+    fun updateOpenButton(version: String): String = String.format(dateLocale, updateOpenButtonFormat, version)
+    fun updateHomeHintReady(version: String): String = String.format(dateLocale, updateHomeHintReadyFormat, version)
+    fun updateHomeHintAvailable(version: String): String = String.format(dateLocale, updateHomeHintAvailableFormat, version)
+    fun updateDialogTitle(version: String): String = String.format(dateLocale, updateDialogTitleFormat, version)
+    fun updateDialogCurrent(version: String): String = String.format(dateLocale, updateDialogCurrentFormat, version)
+    fun updateErrorLabel(error: String): String = String.format(dateLocale, updateErrorFormat, error)
 }
 
 val GermanStrings = AppStrings(
@@ -457,7 +498,36 @@ val GermanStrings = AppStrings(
     hiddenAppsManageSubtitleFormat = "%d ausgeblendete Apps verwalten",
     sectionHiddenAppsFormat = "Ausgeblendete Apps (%d)",
     noHiddenApps = "Keine ausgeblendeten Apps",
-    unhideAppContentDesc = "Wieder anzeigen"
+    unhideAppContentDesc = "Wieder anzeigen",
+    sectionAppUpdates = "App-Updates",
+    updateCurrentVersionFormat = "Installiert: v%s",
+    updateCheckingLabel = "Suche nach Updates...",
+    updateUpToDateLabel = "MinimalLauncher ist aktuell",
+    updateAvailableFormat = "Version v%s auf GitHub verfügbar",
+    updateReadyFormat = "Version v%s im WLAN geladen und bereit",
+    updateLastCheckedFormat = "Zuletzt geprüft: %s",
+    updateNeverCheckedLabel = "Noch nicht geprüft",
+    updateCheckNowButton = "Jetzt prüfen",
+    updateInstallButton = "Installieren",
+    updateOpenButtonFormat = "Update v%s",
+    autoUpdateCheckTitle = "Automatische Update-Prüfung (täglich)",
+    autoUpdateCheckSubtitle = "Prüft einmal täglich im Hintergrund auf neue GitHub-Releases",
+    autoDownloadWifiTitle = "Updates im WLAN vorab laden",
+    autoDownloadWifiSubtitle = "Lädt die neue APK im ungetakteten WLAN automatisch in den Cache",
+    updateNotificationsTitle = "Update-Benachrichtigung anzeigen",
+    updateNotificationsSubtitle = "Zeigt eine dezente System-Benachrichtigung bei neuen Versionen",
+    updateHomeHintReadyFormat = "Update v%s bereit zur Installation",
+    updateHomeHintAvailableFormat = "Update v%s verfügbar",
+    updateDialogTitleFormat = "Update v%s",
+    updateDialogCurrentFormat = "Aktuell installiert: v%s",
+    updateDialogReadyHint = "APK wurde im WLAN vorgeladen – der Installer startet direkt.",
+    updateDialogNoNotes = "Keine Versionshinweise hinterlegt.",
+    updateDialogDownloadingLabel = "Lade Update herunter...",
+    updateDialogInstallAction = "Installieren",
+    updateDialogDownloadInstallAction = "Laden & installieren",
+    updateDialogLaterAction = "Später",
+    updateInstallPermissionHint = "Bitte erlaube einmalig App-Installationen aus MinimalLauncher.",
+    updateErrorFormat = "Prüfung fehlgeschlagen: %s"
 )
 
 val EnglishStrings = AppStrings(
@@ -665,7 +735,36 @@ val EnglishStrings = AppStrings(
     hiddenAppsManageSubtitleFormat = "Manage %d hidden apps",
     sectionHiddenAppsFormat = "Hidden Apps (%d)",
     noHiddenApps = "No hidden apps",
-    unhideAppContentDesc = "Unhide app"
+    unhideAppContentDesc = "Unhide app",
+    sectionAppUpdates = "App Updates",
+    updateCurrentVersionFormat = "Installed: v%s",
+    updateCheckingLabel = "Checking for updates...",
+    updateUpToDateLabel = "MinimalLauncher is up to date",
+    updateAvailableFormat = "Version v%s available on GitHub",
+    updateReadyFormat = "Version v%s downloaded on Wi-Fi and ready",
+    updateLastCheckedFormat = "Last checked: %s",
+    updateNeverCheckedLabel = "Not checked yet",
+    updateCheckNowButton = "Check now",
+    updateInstallButton = "Install",
+    updateOpenButtonFormat = "Update v%s",
+    autoUpdateCheckTitle = "Automatic update check (daily)",
+    autoUpdateCheckSubtitle = "Checks once daily in the background for new GitHub releases",
+    autoDownloadWifiTitle = "Pre-download updates on Wi-Fi",
+    autoDownloadWifiSubtitle = "Automatically downloads the new APK to cache on unmetered Wi-Fi",
+    updateNotificationsTitle = "Show update notification",
+    updateNotificationsSubtitle = "Shows a subtle system notification when a new version is available",
+    updateHomeHintReadyFormat = "Update v%s ready to install",
+    updateHomeHintAvailableFormat = "Update v%s available",
+    updateDialogTitleFormat = "Update v%s",
+    updateDialogCurrentFormat = "Currently installed: v%s",
+    updateDialogReadyHint = "APK pre-downloaded on Wi-Fi – installer starts immediately.",
+    updateDialogNoNotes = "No release notes provided.",
+    updateDialogDownloadingLabel = "Downloading update...",
+    updateDialogInstallAction = "Install",
+    updateDialogDownloadInstallAction = "Download & install",
+    updateDialogLaterAction = "Later",
+    updateInstallPermissionHint = "Please allow app installs from MinimalLauncher once.",
+    updateErrorFormat = "Check failed: %s"
 )
 
 val LocalAppStrings = staticCompositionLocalOf { EnglishStrings }

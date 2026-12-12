@@ -22,6 +22,9 @@ data class LauncherBackupData(
     val smoothWaveScroll: Boolean = true,
     val smoothWaveShift: Boolean = true,
     val drawerAutoReturnSeconds: Int = 15,
+    val autoUpdateCheck: Boolean = true,
+    val autoDownloadOnWifi: Boolean = true,
+    val updateNotifications: Boolean = true,
     val showClock: Boolean = true,
     val clockSizeSp: Int = 52,
     val showDate: Boolean = true,
@@ -74,6 +77,9 @@ object LauncherBackupCodec {
         appendBoolField(sb, "smoothWaveScroll", data.smoothWaveScroll, indent = 2, trailingComma = true)
         appendBoolField(sb, "smoothWaveShift", data.smoothWaveShift, indent = 2, trailingComma = true)
         appendIntField(sb, "drawerAutoReturnSeconds", data.drawerAutoReturnSeconds, indent = 2, trailingComma = true)
+        appendBoolField(sb, "autoUpdateCheck", data.autoUpdateCheck, indent = 2, trailingComma = true)
+        appendBoolField(sb, "autoDownloadOnWifi", data.autoDownloadOnWifi, indent = 2, trailingComma = true)
+        appendBoolField(sb, "updateNotifications", data.updateNotifications, indent = 2, trailingComma = true)
         appendBoolField(sb, "showClock", data.showClock, indent = 2, trailingComma = true)
         appendIntField(sb, "clockSizeSp", data.clockSizeSp, indent = 2, trailingComma = true)
         appendBoolField(sb, "showDate", data.showDate, indent = 2, trailingComma = true)
@@ -132,6 +138,9 @@ object LauncherBackupCodec {
             smoothWaveScroll = (root["smoothWaveScroll"] as? Boolean) ?: true,
             smoothWaveShift = (root["smoothWaveShift"] as? Boolean) ?: true,
             drawerAutoReturnSeconds = ((root["drawerAutoReturnSeconds"] as? Number)?.toInt() ?: 15).coerceIn(0, 120),
+            autoUpdateCheck = (root["autoUpdateCheck"] as? Boolean) ?: true,
+            autoDownloadOnWifi = (root["autoDownloadOnWifi"] as? Boolean) ?: true,
+            updateNotifications = (root["updateNotifications"] as? Boolean) ?: true,
             showClock = (root["showClock"] as? Boolean) ?: true,
             clockSizeSp = ((root["clockSizeSp"] as? Number)?.toInt() ?: 52).coerceIn(28, 84),
             showDate = (root["showDate"] as? Boolean) ?: true,

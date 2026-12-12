@@ -1,9 +1,12 @@
 package de.fisch981.minimallauncher.ui.screens
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import java.text.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -62,6 +65,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import de.fisch981.minimallauncher.data.update.AppUpdateNotifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -255,7 +260,7 @@ fun SettingsScreen(
                 item {
                     Spacer(modifier = Modifier.height(32.dp))
                     Text(
-                        text = "MinimalLauncher v1.2.4",
+                        text = "MinimalLauncher v1.3.0",
                         color = GrayMedium,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(bottom = 32.dp)
@@ -938,6 +943,17 @@ private fun SystemBackupSubScreen(
     val isDefaultLauncher by viewModel.isDefaultLauncher.collectAsState()
     val appLanguage by viewModel.appLanguage.collectAsState()
     val customIconsCount by viewModel.customIconsCountState.collectAsState()
+    val autoUpdateCheck by viewModel.autoUpdateCheck.collectAsState()
+    val autoDownloadOnWifi by viewModel.autoDownloadOnWifi.collectAsState()
+    val updateNotifications by viewModel.updateNotifications.collectAsState()
+    val updateUiState by viewModel.updateUiState.collectAsState()
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            viewModel.setUpdateNotifications(false)
+        }
+    }
 
     SettingsSubPageScaffold(title = strings.categorySystemBackupTitle, onBack = onBack) {
         item {
@@ -1045,6 +1061,127 @@ private fun SystemBackupSubScreen(
                     }
                 }
             }
+
+            HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))
+            SectionHeader(strings.sectionAppUpdates)
+
+            val availableUpdate = updateUiState.availableRelease
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = strings.updateCurrentVersion(updateUiState.currentVersionName),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = PureWhite
+                        )
+                        val statusText = when {
+                            updateUiState.isChecking -> strings.updateCheckingLabel
+                            !updateUiState.lastError.isNullOrBlank() -> strings.updateErrorLabel(updateUiState.lastError!!)
+                            availableUpdate != null && updateUiState.isApkDownloaded ->
+                                strings.updateReadyLabel(availableUpdate.versionName)
+                            availableUpdate != null ->
+                                strings.updateAvailableLabel(availableUpdate.versionName)
+                            else -> strings.updateUpToDateLabel
+                        }
+                        Text(
+                            text = statusText,
+                            fontSize = 12.sp,
+                            color = if (availableUpdate != null) PureWhite else GrayMedium
+                        )
+                        val checkedLabel = if (updateUiState.lastCheckedAtMs > 0L) {
+                            val formatted = remember(updateUiState.lastCheckedAtMs) {
+                                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                                    .format(Date(updateUiState.lastCheckedAtMs))
+                            }
+                            strings.updateLastCheckedLabel(formatted)
+                        } else {
+                            strings.updateNeverCheckedLabel
+                        }
+                        Text(
+                            text = checkedLabel,
+                            fontSize = 11.sp,
+                            color = GrayMedium
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Button(
+                        onClick = {
+                            if (availableUpdate != null) {
+                                viewModel.openUpdateDialog()
+                            } else {
+                                viewModel.checkForUpdatesNow()
+                            }
+                        },
+                        enabled = !updateUiState.isChecking,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PureWhite,
+                            contentColor = PureBlack,
+                            disabledContainerColor = BorderDark,
+                            disabledContentColor = GrayMedium
+                        ),
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = if (availableUpdate != null) {
+                                if (updateUiState.isApkDownloaded) {
+                                    strings.updateInstallButton
+                                } else {
+                                    strings.updateOpenButton(availableUpdate.versionName)
+                                }
+                            } else {
+                                strings.updateCheckNowButton
+                            },
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
+
+            SettingSwitchItem(
+                title = strings.autoUpdateCheckTitle,
+                subtitle = strings.autoUpdateCheckSubtitle,
+                checked = autoUpdateCheck,
+                onCheckedChange = { viewModel.setAutoUpdateCheck(it) }
+            )
+
+            SettingSwitchItem(
+                title = strings.autoDownloadWifiTitle,
+                subtitle = strings.autoDownloadWifiSubtitle,
+                checked = autoDownloadOnWifi,
+                onCheckedChange = { viewModel.setAutoDownloadOnWifi(it) }
+            )
+
+            SettingSwitchItem(
+                title = strings.updateNotificationsTitle,
+                subtitle = strings.updateNotificationsSubtitle,
+                checked = updateNotifications,
+                onCheckedChange = { enabled ->
+                    viewModel.setUpdateNotifications(enabled)
+                    if (enabled &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !AppUpdateNotifier.hasNotificationPermission(context)
+                    ) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            )
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))
             SectionHeader(strings.sectionBackupImport)

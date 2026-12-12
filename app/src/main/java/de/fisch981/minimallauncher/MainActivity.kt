@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import de.fisch981.minimallauncher.data.update.AppUpdateNotifier
 import de.fisch981.minimallauncher.ui.screens.HomeScreen
 import de.fisch981.minimallauncher.ui.theme.MinimalLauncherTheme
 import de.fisch981.minimallauncher.ui.theme.PureBlack
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        handleUpdateIntent(intent)
 
         setContent {
             MinimalLauncherTheme {
@@ -45,6 +47,7 @@ class MainActivity : ComponentActivity() {
                 val appForFolderEditing by viewModel.appForFolderEditing.collectAsState()
                 val appForRenaming by viewModel.appForRenaming.collectAsState()
                 val selectedPopup by viewModel.selectedAppForPopup.collectAsState()
+                val isUpdateDialogOpen by viewModel.isUpdateDialogOpen.collectAsState()
                 val hideStatusBar by viewModel.hideStatusBar.collectAsState()
 
                 LaunchedEffect(hideStatusBar) {
@@ -57,6 +60,7 @@ class MainActivity : ComponentActivity() {
                         appForIconEditing != null -> viewModel.closeIconEditor()
                         appForFolderEditing != null -> viewModel.closeFolderEditor()
                         appForRenaming != null -> viewModel.closeRenameDialog()
+                        isUpdateDialogOpen -> viewModel.closeUpdateDialog()
                         selectedPopup != null -> viewModel.closePopup()
                         isSearchOpen -> viewModel.setSearchOpen(false)
                         isManageFavoritesOpen -> viewModel.setManageFavoritesOpen(false)
@@ -97,7 +101,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         viewModel.onReturnToLauncher(closeSettings = true)
+        handleUpdateIntent(intent)
+    }
+
+    private fun handleUpdateIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(AppUpdateNotifier.EXTRA_OPEN_UPDATE_DIALOG, false) == true) {
+            intent.removeExtra(AppUpdateNotifier.EXTRA_OPEN_UPDATE_DIALOG)
+            viewModel.openUpdateDialog()
+        }
     }
 
     override fun onResume() {

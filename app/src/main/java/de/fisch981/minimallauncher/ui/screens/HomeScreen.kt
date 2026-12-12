@@ -29,12 +29,14 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -65,6 +67,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.fisch981.minimallauncher.data.model.AppNotificationItem
@@ -77,6 +80,7 @@ import de.fisch981.minimallauncher.ui.components.HeaderWidget
 import de.fisch981.minimallauncher.ui.components.IconPickerDialog
 import de.fisch981.minimallauncher.ui.components.RenameAppDialog
 import de.fisch981.minimallauncher.ui.components.SearchOverlay
+import de.fisch981.minimallauncher.ui.components.UpdateDialog
 import de.fisch981.minimallauncher.ui.components.WaveScroller
 import de.fisch981.minimallauncher.ui.theme.BorderDark
 import de.fisch981.minimallauncher.ui.theme.EnglishStrings
@@ -155,6 +159,8 @@ fun HomeScreen(
     val appForIconEditing by viewModel.appForIconEditing.collectAsState()
     val appForFolderEditing by viewModel.appForFolderEditing.collectAsState()
     val appForRenaming by viewModel.appForRenaming.collectAsState()
+    val isUpdateDialogOpen by viewModel.isUpdateDialogOpen.collectAsState()
+    val updateUiState by viewModel.updateUiState.collectAsState()
     val scrollToTopEvent by viewModel.scrollToTopEvent.collectAsState()
 
     // Mode: Home (Favorites only) vs App Drawer (All apps A-Z)
@@ -236,6 +242,7 @@ fun HomeScreen(
 
     val hasBlockingOverlay = isSettingsOpen ||
         isManageFavoritesOpen ||
+        isUpdateDialogOpen ||
         selectedAppForPopup != null ||
         appForIconEditing != null ||
         appForFolderEditing != null ||
@@ -386,6 +393,25 @@ fun HomeScreen(
                 pendingDrawerScroll = 0 to 0
                 isAppDrawerMode = true
             }
+        }
+    }
+
+    var pendingInstallAfterPermission by remember { mutableStateOf(false) }
+    val unknownSourcesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (pendingInstallAfterPermission) {
+            pendingInstallAfterPermission = false
+            viewModel.downloadAndInstallUpdate(
+                onNeedUnknownSourcesPermission = {
+                    Toast.makeText(context, strings.updateInstallPermissionHint, Toast.LENGTH_SHORT).show()
+                },
+                onLaunchInstaller = { installIntent ->
+                    try {
+                        context.startActivity(installIntent)
+                    } catch (_: Exception) {}
+                }
+            )
         }
     }
 
@@ -617,6 +643,54 @@ fun HomeScreen(
                             hasLeftWave = hasLeftWave,
                             hasRightWave = hasRightWave
                         )
+                    }
+
+                    val homeUpdateRelease = updateUiState.availableRelease
+                    if (homeUpdateRelease != null && !updateUiState.isDismissedOnHome) {
+                        item(key = "home_update_hint") {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { viewModel.openUpdateDialog() }
+                                    .padding(
+                                        start = if (hasLeftWave) 72.dp else 28.dp,
+                                        end = if (hasRightWave) 56.dp else 24.dp,
+                                        top = 2.dp,
+                                        bottom = 6.dp
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.SystemUpdate,
+                                    contentDescription = null,
+                                    tint = GrayLight,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = if (updateUiState.isApkDownloaded) {
+                                        strings.updateHomeHintReady(homeUpdateRelease.versionName)
+                                    } else {
+                                        strings.updateHomeHintAvailable(homeUpdateRelease.versionName)
+                                    },
+                                    fontSize = 12.sp,
+                                    fontFamily = appFontFamily,
+                                    color = GrayLight,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = strings.close,
+                                    tint = GrayMedium,
+                                    modifier = Modifier
+                                        .clickable { viewModel.dismissUpdateHint() }
+                                        .padding(4.dp)
+                                        .size(14.dp)
+                                )
+                            }
+                        }
                     }
 
                     if (showNotificationApps && notifyingApps.isNotEmpty()) {
@@ -1007,6 +1081,32 @@ fun HomeScreen(
                 onToggleFavorite = { viewModel.toggleFavorite(it) },
                 onDismiss = { viewModel.setManageFavoritesOpen(false) },
                 fontFamily = appFontFamily
+            )
+        }
+
+        // Update Dialog
+        if (isUpdateDialogOpen) {
+            UpdateDialog(
+                updateState = updateUiState,
+                onInstallClick = {
+                    viewModel.downloadAndInstallUpdate(
+                        onNeedUnknownSourcesPermission = { permIntent ->
+                            pendingInstallAfterPermission = true
+                            Toast.makeText(context, strings.updateInstallPermissionHint, Toast.LENGTH_SHORT).show()
+                            try {
+                                unknownSourcesLauncher.launch(permIntent)
+                            } catch (_: Exception) {
+                                pendingInstallAfterPermission = false
+                            }
+                        },
+                        onLaunchInstaller = { installIntent ->
+                            try {
+                                context.startActivity(installIntent)
+                            } catch (_: Exception) {}
+                        }
+                    )
+                },
+                onDismiss = { viewModel.closeUpdateDialog() }
             )
         }
 

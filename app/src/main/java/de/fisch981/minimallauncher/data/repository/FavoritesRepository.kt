@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -62,6 +63,46 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_SMOOTH_WAVE_SCROLL = booleanPreferencesKey("smooth_wave_scroll")
         private val KEY_SMOOTH_WAVE_SHIFT = booleanPreferencesKey("smooth_wave_shift")
         private val KEY_DRAWER_AUTO_RETURN_SECONDS = intPreferencesKey("drawer_auto_return_seconds")
+        private val KEY_AUTO_UPDATE_CHECK = booleanPreferencesKey("auto_update_check")
+        private val KEY_AUTO_DOWNLOAD_WIFI = booleanPreferencesKey("auto_download_wifi")
+        private val KEY_UPDATE_NOTIFICATIONS = booleanPreferencesKey("update_notifications")
+        private val KEY_UPDATE_ETAG = stringPreferencesKey("update_etag")
+        private val KEY_UPDATE_LAST_CHECKED_MS = longPreferencesKey("update_last_checked_ms")
+        private val KEY_UPDATE_DISMISSED_VERSION = stringPreferencesKey("update_dismissed_version")
+        private val KEY_UPDATE_NOTIFIED_VERSION = stringPreferencesKey("update_notified_version")
+        private val KEY_CACHED_UPDATE_RELEASE = stringPreferencesKey("cached_update_release")
+    }
+
+    val autoUpdateCheckFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_AUTO_UPDATE_CHECK] ?: true
+    }
+
+    val autoDownloadWifiFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_AUTO_DOWNLOAD_WIFI] ?: true
+    }
+
+    val updateNotificationsFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_UPDATE_NOTIFICATIONS] ?: true
+    }
+
+    val updateEtagFlow: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_UPDATE_ETAG]
+    }
+
+    val updateLastCheckedMsFlow: Flow<Long> = context.dataStore.data.map { prefs ->
+        prefs[KEY_UPDATE_LAST_CHECKED_MS] ?: 0L
+    }
+
+    val updateDismissedVersionFlow: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_UPDATE_DISMISSED_VERSION]
+    }
+
+    val updateNotifiedVersionFlow: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_UPDATE_NOTIFIED_VERSION]
+    }
+
+    val cachedUpdateReleaseJsonFlow: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_CACHED_UPDATE_RELEASE]
     }
 
     val customIconsFlow: Flow<Map<String, String>> = context.dataStore.data.map { prefs ->
@@ -568,6 +609,76 @@ class FavoritesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setAutoUpdateCheck(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_AUTO_UPDATE_CHECK] = enabled
+        }
+    }
+
+    suspend fun setAutoDownloadWifi(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_AUTO_DOWNLOAD_WIFI] = enabled
+        }
+    }
+
+    suspend fun setUpdateNotifications(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_UPDATE_NOTIFICATIONS] = enabled
+        }
+    }
+
+    suspend fun saveUpdateCheckTimestamp(checkedAtMs: Long) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_UPDATE_LAST_CHECKED_MS] = checkedAtMs
+        }
+    }
+
+    suspend fun saveUpdateCheckMetadata(
+        checkedAtMs: Long,
+        etag: String?,
+        releaseJson: String?
+    ) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_UPDATE_LAST_CHECKED_MS] = checkedAtMs
+            if (etag.isNullOrBlank()) {
+                prefs.remove(KEY_UPDATE_ETAG)
+            } else {
+                prefs[KEY_UPDATE_ETAG] = etag
+            }
+            if (releaseJson.isNullOrBlank()) {
+                prefs.remove(KEY_CACHED_UPDATE_RELEASE)
+            } else {
+                prefs[KEY_CACHED_UPDATE_RELEASE] = releaseJson
+            }
+        }
+    }
+
+    suspend fun clearCachedUpdateRelease() {
+        context.dataStore.edit { prefs ->
+            prefs.remove(KEY_CACHED_UPDATE_RELEASE)
+        }
+    }
+
+    suspend fun setUpdateDismissedVersion(versionName: String?) {
+        context.dataStore.edit { prefs ->
+            if (versionName.isNullOrBlank()) {
+                prefs.remove(KEY_UPDATE_DISMISSED_VERSION)
+            } else {
+                prefs[KEY_UPDATE_DISMISSED_VERSION] = versionName
+            }
+        }
+    }
+
+    suspend fun setUpdateNotifiedVersion(versionName: String?) {
+        context.dataStore.edit { prefs ->
+            if (versionName.isNullOrBlank()) {
+                prefs.remove(KEY_UPDATE_NOTIFIED_VERSION)
+            } else {
+                prefs[KEY_UPDATE_NOTIFIED_VERSION] = versionName
+            }
+        }
+    }
+
     suspend fun clearCustomIcons() {
         context.dataStore.edit { prefs ->
             prefs.remove(KEY_CUSTOM_ICONS)
@@ -671,6 +782,9 @@ class FavoritesRepository(private val context: Context) {
             smoothWaveScroll = prefs[KEY_SMOOTH_WAVE_SCROLL] ?: true,
             smoothWaveShift = prefs[KEY_SMOOTH_WAVE_SHIFT] ?: true,
             drawerAutoReturnSeconds = (prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] ?: 15).coerceIn(0, 120),
+            autoUpdateCheck = prefs[KEY_AUTO_UPDATE_CHECK] ?: true,
+            autoDownloadOnWifi = prefs[KEY_AUTO_DOWNLOAD_WIFI] ?: true,
+            updateNotifications = prefs[KEY_UPDATE_NOTIFICATIONS] ?: true,
             showClock = prefs[KEY_SHOW_CLOCK] ?: true,
             clockSizeSp = (prefs[KEY_CLOCK_SIZE_SP] ?: 52).coerceIn(28, 84),
             showDate = prefs[KEY_SHOW_DATE] ?: true,
@@ -729,6 +843,9 @@ class FavoritesRepository(private val context: Context) {
             prefs[KEY_SMOOTH_WAVE_SCROLL] = data.smoothWaveScroll
             prefs[KEY_SMOOTH_WAVE_SHIFT] = data.smoothWaveShift
             prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] = data.drawerAutoReturnSeconds.coerceIn(0, 120)
+            prefs[KEY_AUTO_UPDATE_CHECK] = data.autoUpdateCheck
+            prefs[KEY_AUTO_DOWNLOAD_WIFI] = data.autoDownloadOnWifi
+            prefs[KEY_UPDATE_NOTIFICATIONS] = data.updateNotifications
             prefs[KEY_SHOW_CLOCK] = data.showClock
             prefs[KEY_CLOCK_SIZE_SP] = data.clockSizeSp.coerceIn(28, 84)
             prefs[KEY_SHOW_DATE] = data.showDate

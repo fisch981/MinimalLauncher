@@ -25,3 +25,8 @@
 -keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
     <fields>;
 }
+
+# Keep WorkManager worker constructor instantiated reflectively
+-keep class de.fisch981.minimallauncher.data.update.AppUpdateWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}

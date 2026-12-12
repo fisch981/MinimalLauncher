@@ -37,6 +37,9 @@ class LauncherBackupCodecTest {
             smoothWaveScroll = false,
             smoothWaveShift = false,
             drawerAutoReturnSeconds = 45,
+            autoUpdateCheck = false,
+            autoDownloadOnWifi = false,
+            updateNotifications = false,
             showClock = false,
             clockSizeSp = 68,
             showDate = false,
@@ -93,6 +96,9 @@ class LauncherBackupCodecTest {
         assertFalse(decoded.smoothWaveScroll)
         assertFalse(decoded.smoothWaveShift)
         assertEquals(45, decoded.drawerAutoReturnSeconds)
+        assertFalse(decoded.autoUpdateCheck)
+        assertFalse(decoded.autoDownloadOnWifi)
+        assertFalse(decoded.updateNotifications)
         assertFalse(decoded.showClock)
         assertEquals(68, decoded.clockSizeSp)
         assertFalse(decoded.showDate)
