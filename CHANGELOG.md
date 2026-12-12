@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.3.1] - 2026-12-12
+
+### Deutsch
+- **Auto-Updater-Test-Release:** Reine Versionsanhebung ohne funktionale Änderungen zur Überprüfung des in `v1.3.0` eingeführten In-App-Auto-Updaters.
+
+### English
+- **Auto-Updater Verification Release:** Version-only bump with no functional changes to verify the in-app auto-updater introduced in `v1.3.0`.
+
+---
+
 ## [1.3.0] - 2026-12-12
 
 ### Deutsch
