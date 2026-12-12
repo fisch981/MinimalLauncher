@@ -41,7 +41,6 @@ data class AppStrings(
     val recentlyUsed: String,
     val collapse: String,
     val expand: String,
-    val folderForFormat: String,
     val selectedIconReadError: String,
 
     // HeaderWidget
@@ -55,7 +54,6 @@ data class AppStrings(
     val batteryChargingContentDesc: String,
 
     // AppPopupSheet
-    val folderSubAppsHeader: String,
     val shortcutsHeader: String,
     val notificationsHeader: String,
     val removeFromFavorites: String,
@@ -63,7 +61,6 @@ data class AppStrings(
     val renameAppAction: String,
     val changeIconAction: String,
     val restoreDefaultIconAction: String,
-    val addSubAppToFolderAction: String,
     val hideAppAction: String,
     val unhideAppAction: String,
     val hiddenAppBadge: String,
@@ -267,7 +264,6 @@ data class AppStrings(
     val updateInstallPermissionHint: String,
     val updateErrorFormat: String
 ) {
-    fun folderForTitle(appLabel: String): String = String.format(dateLocale, folderForFormat, appLabel)
     fun appsSelectedSubtitle(count: Int): String = String.format(dateLocale, appsSelectedFormat, count)
     fun originalNameSubtitle(original: String): String = String.format(dateLocale, originalNameFormat, original)
     fun novaCustomMappingsActive(count: Int): String = String.format(dateLocale, novaCustomMappingsActiveFormat, count)
@@ -312,7 +308,6 @@ val GermanStrings = AppStrings(
     recentlyUsed = "Zuletzt benutzt",
     collapse = "Einklappen",
     expand = "Ausklappen",
-    folderForFormat = "Ordner für %s",
     selectedIconReadError = "Ausgewähltes Icon konnte nicht gelesen werden.",
 
     dateFormatPattern = "EEEE, d. MMMM",
@@ -324,7 +319,6 @@ val GermanStrings = AppStrings(
     nextAlarmContentDesc = "Nächster Wecker",
     batteryChargingContentDesc = "Wird geladen",
 
-    folderSubAppsHeader = "Ordner / Unter-Apps",
     shortcutsHeader = "Shortcuts",
     notificationsHeader = "Benachrichtigungen",
     removeFromFavorites = "Aus Favoriten entfernen",
@@ -332,7 +326,6 @@ val GermanStrings = AppStrings(
     renameAppAction = "Name ändern",
     changeIconAction = "Icon ändern",
     restoreDefaultIconAction = "Standard-Icon wiederherstellen",
-    addSubAppToFolderAction = "Unter-App zu Ordner hinzufügen",
     hideAppAction = "App verbergen",
     unhideAppAction = "App wieder einblenden",
     hiddenAppBadge = "Ausgeblendet",
@@ -359,7 +352,7 @@ val GermanStrings = AppStrings(
     setButton = "Festlegen",
     sectionBackupRestore = "Sicherung & Wiederherstellung",
     exportBackupTitle = "Einstellungen sichern (.json)",
-    exportBackupSubtitle = "Speichert Favoriten, Ordner, eigene Namen, Icons und Einstellungen",
+    exportBackupSubtitle = "Speichert Favoriten, eigene Namen, Icons und Einstellungen",
     importBackupTitle = "Sicherung wiederherstellen (.json)",
     importBackupSubtitle = "Lädt eine zuvor gespeicherte MinimalLauncher-Sicherungsdatei",
     backupExportSuccessToast = "Sicherung erfolgreich gespeichert",
@@ -549,7 +542,6 @@ val EnglishStrings = AppStrings(
     recentlyUsed = "Recently used",
     collapse = "Collapse",
     expand = "Expand",
-    folderForFormat = "Folder for %s",
     selectedIconReadError = "Selected icon could not be read.",
 
     dateFormatPattern = "EEEE, MMMM d",
@@ -561,7 +553,6 @@ val EnglishStrings = AppStrings(
     nextAlarmContentDesc = "Next alarm",
     batteryChargingContentDesc = "Charging",
 
-    folderSubAppsHeader = "Folder / Sub-apps",
     shortcutsHeader = "Shortcuts",
     notificationsHeader = "Notifications",
     removeFromFavorites = "Remove from favorites",
@@ -569,7 +560,6 @@ val EnglishStrings = AppStrings(
     renameAppAction = "Rename app",
     changeIconAction = "Change icon",
     restoreDefaultIconAction = "Restore default icon",
-    addSubAppToFolderAction = "Add sub-app to folder",
     hideAppAction = "Hide app",
     unhideAppAction = "Unhide app",
     hiddenAppBadge = "Hidden",
@@ -596,7 +586,7 @@ val EnglishStrings = AppStrings(
     setButton = "Set",
     sectionBackupRestore = "Backup & Restore",
     exportBackupTitle = "Export backup (.json)",
-    exportBackupSubtitle = "Saves favorites, folders, custom names, icons, and settings",
+    exportBackupSubtitle = "Saves favorites, custom names, icons, and settings",
     importBackupTitle = "Restore backup (.json)",
     importBackupSubtitle = "Loads a previously saved MinimalLauncher backup file",
     backupExportSuccessToast = "Backup saved successfully",

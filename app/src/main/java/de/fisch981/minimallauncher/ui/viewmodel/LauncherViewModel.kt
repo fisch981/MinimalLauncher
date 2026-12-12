@@ -83,9 +83,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val _appForIconEditing = MutableStateFlow<AppItem?>(null)
     val appForIconEditing: StateFlow<AppItem?> = _appForIconEditing.asStateFlow()
 
-    private val _appForFolderEditing = MutableStateFlow<AppItem?>(null)
-    val appForFolderEditing: StateFlow<AppItem?> = _appForFolderEditing.asStateFlow()
-
     private val _appForRenaming = MutableStateFlow<AppItem?>(null)
     val appForRenaming: StateFlow<AppItem?> = _appForRenaming.asStateFlow()
 
@@ -221,7 +218,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             _activeSettingsCategory.value = null
             _isManageFavoritesOpen.value = false
             _appForIconEditing.value = null
-            _appForFolderEditing.value = null
             _appForRenaming.value = null
         }
         requestScrollToTop()
@@ -236,7 +232,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     val mediaState: StateFlow<MediaState> = mediaHelper.mediaState
 
-    // Combined state for favorites and all apps with folders mapped
+    // Combined state for favorites and all apps
     val launcherState = combine(
         appRepository.installedApps,
         combine(
@@ -245,10 +241,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             favoritesRepository.appLaunchCountsFlow,
             ::Triple
         ),
-        favoritesRepository.popupFoldersFlow,
         favoritesRepository.hiddenAppsFlow,
         favoritesRepository.customNamesFlow
-    ) { allApps, (favoriteKeys, recentKeys, launchCounts), foldersMap, hiddenKeys, customNames ->
+    ) { allApps, (favoriteKeys, recentKeys, launchCounts), hiddenKeys, customNames ->
 
         fun isHiddenApp(app: AppItem): Boolean {
             val componentKey = "${app.packageName}/${app.activityName}"
@@ -256,8 +251,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 hiddenKeys.contains(componentKey) ||
                 hiddenKeys.any { it.substringBefore('#') == componentKey }
         }
-
-        val appsByComponentKey = allApps.associateBy { "${it.packageName}/${it.activityName}" }
 
         val renamedByKey = allApps.associate { app ->
             val componentKey = "${app.packageName}/${app.activityName}"
@@ -270,19 +263,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             .filter { !isHiddenApp(it) }
             .mapNotNull { rawApp ->
                 val app = renamedByKey[rawApp.key] ?: return@mapNotNull null
-                val componentKey = "${app.packageName}/${app.activityName}"
-                val subAppKeys = foldersMap[app.key]
-                    ?: foldersMap[componentKey]
-                    ?: foldersMap.entries.firstOrNull { it.key.substringBefore('#') == componentKey }?.value
-                    ?: emptyList()
-                val subApps = subAppKeys.mapNotNull { subKey ->
-                    renamedByKey[subKey]
-                        ?: appsByComponentKey[subKey.substringBefore('#')]?.let { renamedByKey[it.key] }
-                }.distinctBy { it.key }
                 val isFav = favoriteKeys.contains(app.key)
                 app.copy(
                     isFavorite = isFav,
-                    subApps = subApps,
                     isHidden = false
                 )
             }
@@ -657,31 +640,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun unhideApp(app: AppItem) {
         viewModelScope.launch {
             favoritesRepository.unhideApp(app.key)
-        }
-    }
-
-    fun addSubApp(parent: AppItem, child: AppItem) {
-        viewModelScope.launch {
-            favoritesRepository.addSubAppToFolder(parent.key, child.key)
-        }
-    }
-
-    fun openFolderEditor(app: AppItem) {
-        _appForFolderEditing.value = app
-    }
-
-    fun closeFolderEditor() {
-        _appForFolderEditing.value = null
-    }
-
-    fun toggleSubApp(parent: AppItem, child: AppItem) {
-        viewModelScope.launch {
-            val alreadyInFolder = parent.subApps.any { it.key == child.key }
-            if (alreadyInFolder) {
-                favoritesRepository.removeSubAppFromFolder(parent.key, child.key)
-            } else {
-                favoritesRepository.addSubAppToFolder(parent.key, child.key)
-            }
         }
     }
 

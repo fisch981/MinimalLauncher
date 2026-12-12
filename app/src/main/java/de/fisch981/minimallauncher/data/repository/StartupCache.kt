@@ -113,13 +113,6 @@ class StartupCache(private val context: Context) {
             }
         }
 
-        if (app.subApps.isNotEmpty()) {
-            val subArray = JSONArray()
-            for (sub in app.subApps) {
-                subArray.put(serializeAppItem(sub, activeFiles))
-            }
-            obj.put("subs", subArray)
-        }
         return obj
     }
 
@@ -152,15 +145,6 @@ class StartupCache(private val context: Context) {
             null
         }
 
-        val subAppsList = mutableListOf<AppItem>()
-        val subArray = obj.optJSONArray("subs")
-        if (subArray != null) {
-            for (i in 0 until subArray.length()) {
-                val subObj = subArray.optJSONObject(i) ?: continue
-                parseAppItem(subObj, isFavorite = false)?.let { subAppsList.add(it) }
-            }
-        }
-
         return AppItem(
             packageName = pkg,
             activityName = act,
@@ -168,7 +152,6 @@ class StartupCache(private val context: Context) {
             userHandle = userHandle,
             icon = icon,
             isFavorite = isFavorite,
-            subApps = subAppsList,
             isHidden = false,
             originalLabel = orig
         )
@@ -192,8 +175,7 @@ class StartupCache(private val context: Context) {
             val label: String,
             val originalLabel: String,
             val userHash: Int,
-            val iconIdentityHash: Int,
-            val subApps: List<SnapshotSignatureEntry> = emptyList()
+            val iconIdentityHash: Int
         )
 
         fun buildSnapshotSignature(state: LauncherUiState): String {
@@ -222,8 +204,7 @@ class StartupCache(private val context: Context) {
                 label = label,
                 originalLabel = originalLabel,
                 userHash = userHandle.hashCode(),
-                iconIdentityHash = System.identityHashCode(icon),
-                subApps = subApps.map { it.toSignatureEntry() }
+                iconIdentityHash = System.identityHashCode(icon)
             )
         }
 
@@ -235,11 +216,6 @@ class StartupCache(private val context: Context) {
                 .append(entry.label).append(':')
                 .append(entry.originalLabel).append(':')
                 .append(entry.iconIdentityHash)
-            if (entry.subApps.isNotEmpty()) {
-                sb.append("{")
-                entry.subApps.forEach { appendSignatureEntry(sb, it) }
-                sb.append("}")
-            }
             sb.append(']')
         }
     }

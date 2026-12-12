@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.4.0] - 2026-12-12
+
+### Deutsch
+- **Unter-Apps / Pop-up-Ordner vollständig entfernt:** Die Funktion für Unter-Apps bzw. Pop-up-Ordner wurde aus dem App-Kontextmenü (`AppPopupSheet`), dem Datenmodell (`AppItem`), der Persistenz, dem Startup-Cache und dem JSON-Backup entfernt. Ältere Backups bleiben weiterhin kompatibel und lassen sich problemlos importieren.
+
+### English
+- **Removed Sub-Apps / Pop-Up Folders:** Completely removed the sub-apps / pop-up folders feature from the app context menu (`AppPopupSheet`), data model (`AppItem`), persistence, startup cache, and JSON backup. Older backup files remain compatible for import.
+
+---
+
 ## [1.3.1] - 2026-12-12
 
 ### Deutsch

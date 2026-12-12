@@ -13,16 +13,14 @@ class StartupCacheSignatureTest {
         label: String = "App",
         originalLabel: String = "App",
         userHash: Int = 0,
-        iconHash: Int = 123,
-        subApps: List<SnapshotSignatureEntry> = emptyList()
+        iconHash: Int = 123
     ) = SnapshotSignatureEntry(
         packageName = pkg,
         activityName = act,
         label = label,
         originalLabel = originalLabel,
         userHash = userHash,
-        iconIdentityHash = iconHash,
-        subApps = subApps
+        iconIdentityHash = iconHash
     )
 
     @Test
@@ -57,35 +55,20 @@ class StartupCacheSignatureTest {
     }
 
     @Test
-    fun changingSubAppsOrAvailableLettersChangesSignature() {
+    fun changingFavoriteOrderOrAvailableLettersChangesSignature() {
         val base = StartupCache.buildSnapshotSignatureFromEntries(
             availableLetters = setOf('A', 'B'),
-            favorites = listOf(
-                sampleEntry(
-                    pkg = "folder.host",
-                    subApps = listOf(sampleEntry(pkg = "sub.one"))
-                )
-            )
+            favorites = listOf(sampleEntry(pkg = "app.one"), sampleEntry(pkg = "app.two"))
         )
-        val subChanged = StartupCache.buildSnapshotSignatureFromEntries(
+        val orderChanged = StartupCache.buildSnapshotSignatureFromEntries(
             availableLetters = setOf('A', 'B'),
-            favorites = listOf(
-                sampleEntry(
-                    pkg = "folder.host",
-                    subApps = listOf(sampleEntry(pkg = "sub.one"), sampleEntry(pkg = "sub.two"))
-                )
-            )
+            favorites = listOf(sampleEntry(pkg = "app.two"), sampleEntry(pkg = "app.one"))
         )
         val lettersChanged = StartupCache.buildSnapshotSignatureFromEntries(
             availableLetters = setOf('A', 'B', 'C'),
-            favorites = listOf(
-                sampleEntry(
-                    pkg = "folder.host",
-                    subApps = listOf(sampleEntry(pkg = "sub.one"))
-                )
-            )
+            favorites = listOf(sampleEntry(pkg = "app.one"), sampleEntry(pkg = "app.two"))
         )
-        assertNotEquals(base, subChanged)
+        assertNotEquals(base, orderChanged)
         assertNotEquals(base, lettersChanged)
     }
 }

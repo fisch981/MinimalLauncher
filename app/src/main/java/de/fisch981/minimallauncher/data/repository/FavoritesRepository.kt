@@ -25,7 +25,6 @@ class FavoritesRepository(private val context: Context) {
     companion object {
         private val KEY_FAVORITES = stringPreferencesKey("favorites_order")
         private val KEY_HIDDEN_APPS = stringSetPreferencesKey("hidden_apps")
-        private val KEY_POPUP_FOLDERS = stringPreferencesKey("popup_folders_json")
         private val KEY_RIGHT_HANDED = booleanPreferencesKey("right_handed_scroller")
         private val KEY_SCROLLER_SIDE = stringPreferencesKey("scroller_side")
         private val KEY_SHOW_MEDIA = booleanPreferencesKey("show_media_widget")
@@ -294,12 +293,6 @@ class FavoritesRepository(private val context: Context) {
         }.toMap()
     }
 
-    // Folders map: "parentKey:child1,child2;parentKey2:child3,child4"
-    val popupFoldersFlow: Flow<Map<String, List<String>>> = context.dataStore.data.map { prefs ->
-        val raw = prefs[KEY_POPUP_FOLDERS] ?: ""
-        parseFolders(raw)
-    }
-
     suspend fun addFavorite(appKey: String) {
         context.dataStore.edit { prefs ->
             val current = (prefs[KEY_FAVORITES] ?: "").split(",").filter { it.isNotBlank() }.toMutableList()
@@ -351,34 +344,6 @@ class FavoritesRepository(private val context: Context) {
             current.remove(appKey)
             current.removeAll { it.substringBefore('#') == componentPrefix }
             prefs[KEY_HIDDEN_APPS] = current
-        }
-    }
-
-    suspend fun addSubAppToFolder(parentKey: String, childKey: String) {
-        context.dataStore.edit { prefs ->
-            val raw = prefs[KEY_POPUP_FOLDERS] ?: ""
-            val map = parseFolders(raw).toMutableMap()
-            val list = map[parentKey]?.toMutableList() ?: mutableListOf()
-            if (!list.contains(childKey)) {
-                list.add(childKey)
-                map[parentKey] = list
-                prefs[KEY_POPUP_FOLDERS] = serializeFolders(map)
-            }
-        }
-    }
-
-    suspend fun removeSubAppFromFolder(parentKey: String, childKey: String) {
-        context.dataStore.edit { prefs ->
-            val raw = prefs[KEY_POPUP_FOLDERS] ?: ""
-            val map = parseFolders(raw).toMutableMap()
-            val list = map[parentKey]?.toMutableList() ?: return@edit
-            list.remove(childKey)
-            if (list.isEmpty()) {
-                map.remove(parentKey)
-            } else {
-                map[parentKey] = list
-            }
-            prefs[KEY_POPUP_FOLDERS] = serializeFolders(map)
         }
     }
 
@@ -736,25 +701,6 @@ class FavoritesRepository(private val context: Context) {
         return map.entries.joinToString("||") { "${it.key}==${it.value}" }
     }
 
-    private fun parseFolders(raw: String): Map<String, List<String>> {
-        if (raw.isBlank()) return emptyMap()
-        val map = mutableMapOf<String, List<String>>()
-        val entries = raw.split(";")
-        for (entry in entries) {
-            val parts = entry.split(":")
-            if (parts.size == 2) {
-                val parent = parts[0]
-                val children = parts[1].split(",").filter { it.isNotBlank() }
-                map[parent] = children
-            }
-        }
-        return map
-    }
-
-    private fun serializeFolders(map: Map<String, List<String>>): String {
-        return map.entries.joinToString(";") { "${it.key}:${it.value.joinToString(",")}" }
-    }
-
     suspend fun exportBackupData(importedIconFiles: Map<String, String>): LauncherBackupData {
         val prefs = context.dataStore.data.first()
         val favsRaw = prefs[KEY_FAVORITES] ?: ""
@@ -767,7 +713,6 @@ class FavoritesRepository(private val context: Context) {
         return LauncherBackupData(
             favorites = if (favsRaw.isBlank()) emptyList() else favsRaw.split(",").filter { it.isNotBlank() },
             hiddenApps = prefs[KEY_HIDDEN_APPS] ?: emptySet(),
-            popupFolders = parseFolders(prefs[KEY_POPUP_FOLDERS] ?: ""),
             scrollerSide = side.name,
             waveIdleAlphaPercent = (prefs[KEY_WAVE_IDLE_ALPHA] ?: 40).coerceIn(0, 100),
             appLanguage = AppLanguage.fromCode(prefs[KEY_APP_LANGUAGE]).code,
@@ -824,7 +769,6 @@ class FavoritesRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs[KEY_FAVORITES] = data.favorites.filter { it.isNotBlank() }.joinToString(",")
             prefs[KEY_HIDDEN_APPS] = data.hiddenApps.filter { it.isNotBlank() }.toSet()
-            prefs[KEY_POPUP_FOLDERS] = serializeFolders(data.popupFolders.filter { it.key.isNotBlank() && it.value.isNotEmpty() })
 
             val side = ScrollerSide.fromStored(data.scrollerSide, true)
             prefs[KEY_SCROLLER_SIDE] = side.name

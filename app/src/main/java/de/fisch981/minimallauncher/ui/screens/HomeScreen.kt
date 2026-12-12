@@ -157,7 +157,6 @@ fun HomeScreen(
     val isSettingsOpen by viewModel.isSettingsOpen.collectAsState()
     val isManageFavoritesOpen by viewModel.isManageFavoritesOpen.collectAsState()
     val appForIconEditing by viewModel.appForIconEditing.collectAsState()
-    val appForFolderEditing by viewModel.appForFolderEditing.collectAsState()
     val appForRenaming by viewModel.appForRenaming.collectAsState()
     val isUpdateDialogOpen by viewModel.isUpdateDialogOpen.collectAsState()
     val updateUiState by viewModel.updateUiState.collectAsState()
@@ -245,7 +244,6 @@ fun HomeScreen(
         isUpdateDialogOpen ||
         selectedAppForPopup != null ||
         appForIconEditing != null ||
-        appForFolderEditing != null ||
         appForRenaming != null
     val isAnyWaveTouching = isLeftWaveTouching || isRightWaveTouching
     val isAutoReturnTargetActive = isAppDrawerMode || isSearchOpen
@@ -1024,8 +1022,6 @@ fun HomeScreen(
                 onHideApp = { viewModel.hideApp(currentApp) },
                 onUnhideApp = { viewModel.unhideApp(currentApp) },
                 onLaunchShortcut = { viewModel.launchShortcut(it) },
-                onLaunchSubApp = { viewModel.launchApp(it) },
-                onAddSubAppClick = { viewModel.openFolderEditor(currentApp) },
                 onNotificationActionClick = { key, idx -> viewModel.triggerNotificationAction(key, idx) },
                 fontFamily = appFontFamily
             )
@@ -1044,22 +1040,6 @@ fun HomeScreen(
                     viewModel.resetAppIcon(editingApp)
                 },
                 onDismiss = { viewModel.closeIconEditor() }
-            )
-        }
-
-        // Pop-up Folder Editor Dialog
-        val folderApp = appForFolderEditing
-        if (folderApp != null) {
-            val latestFolderApp = uiState.allApps.firstOrNull { it.key == folderApp.key }
-                ?: uiState.hiddenApps.firstOrNull { it.key == folderApp.key }
-                ?: folderApp
-            FavoritesSelectionDialog(
-                allApps = uiState.allApps.filter { it.key != latestFolderApp.key },
-                favoriteKeys = latestFolderApp.subApps.map { it.key }.toSet(),
-                onToggleFavorite = { child -> viewModel.toggleSubApp(latestFolderApp, child) },
-                onDismiss = { viewModel.closeFolderEditor() },
-                title = strings.folderForTitle(latestFolderApp.label),
-                fontFamily = appFontFamily
             )
         }
 

@@ -44,7 +44,6 @@ class MainActivity : ComponentActivity() {
                 val activeSettingsCategory by viewModel.activeSettingsCategory.collectAsState()
                 val isManageFavoritesOpen by viewModel.isManageFavoritesOpen.collectAsState()
                 val appForIconEditing by viewModel.appForIconEditing.collectAsState()
-                val appForFolderEditing by viewModel.appForFolderEditing.collectAsState()
                 val appForRenaming by viewModel.appForRenaming.collectAsState()
                 val selectedPopup by viewModel.selectedAppForPopup.collectAsState()
                 val isUpdateDialogOpen by viewModel.isUpdateDialogOpen.collectAsState()
@@ -58,7 +57,6 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = true) {
                     when {
                         appForIconEditing != null -> viewModel.closeIconEditor()
-                        appForFolderEditing != null -> viewModel.closeFolderEditor()
                         appForRenaming != null -> viewModel.closeRenameDialog()
                         isUpdateDialogOpen -> viewModel.closeUpdateDialog()
                         selectedPopup != null -> viewModel.closePopup()

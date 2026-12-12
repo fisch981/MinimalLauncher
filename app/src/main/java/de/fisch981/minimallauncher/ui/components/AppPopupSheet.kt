@@ -26,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -82,8 +81,6 @@ fun AppPopupSheet(
     onHideApp: () -> Unit,
     onUnhideApp: () -> Unit = {},
     onLaunchShortcut: (ShortcutItem) -> Unit,
-    onLaunchSubApp: (AppItem) -> Unit,
-    onAddSubAppClick: () -> Unit,
     onNotificationActionClick: (notificationKey: String, actionIndex: Int) -> Unit = { _, _ -> },
     fontFamily: FontFamily = FontFamily.SansSerif
 ) {
@@ -143,48 +140,6 @@ fun AppPopupSheet(
                         color = GrayMedium
                     )
                 }
-            }
-
-            // Pop-up Folder / Sub-Apps
-            if (app.subApps.isNotEmpty()) {
-                Text(
-                    text = strings.folderSubAppsHeader,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = fontFamily,
-                    color = GrayMedium,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-
-                app.subApps.forEach { subApp ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onLaunchSubApp(subApp)
-                                onDismiss()
-                            }
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        val subAppIcon = remember(subApp.icon) { subApp.icon?.takeIf { !it.isRecycled }?.asImageBitmap() }
-                        if (subAppIcon != null) {
-                            Image(
-                                bitmap = subAppIcon,
-                                contentDescription = subApp.label,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Text(
-                            text = subApp.label,
-                            fontSize = 15.sp,
-                            fontFamily = fontFamily,
-                            color = PureWhite
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
             }
 
             // App Shortcuts
@@ -326,7 +281,7 @@ fun AppPopupSheet(
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 8.dp))
 
-            // Actions: Favorite, Rename, Change icon, Restore icon, Add sub-app, Hide, App-Info
+            // Actions: Favorite, Rename, Change icon, Restore icon, Hide, App-Info
             PopupActionItem(
                 icon = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
                 label = if (isFavorite) strings.removeFromFavorites else strings.addToFavorites,
@@ -363,16 +318,6 @@ fun AppPopupSheet(
                 fontFamily = fontFamily,
                 onClick = {
                     onResetIconClick()
-                    onDismiss()
-                }
-            )
-
-            PopupActionItem(
-                icon = Icons.Default.Add,
-                label = strings.addSubAppToFolderAction,
-                fontFamily = fontFamily,
-                onClick = {
-                    onAddSubAppClick()
                     onDismiss()
                 }
             )

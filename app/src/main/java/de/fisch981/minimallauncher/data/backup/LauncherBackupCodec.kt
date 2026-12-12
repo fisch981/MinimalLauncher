@@ -7,7 +7,6 @@ data class LauncherBackupData(
     val version: Int = LauncherBackupCodec.CURRENT_VERSION,
     val favorites: List<String> = emptyList(),
     val hiddenApps: Set<String> = emptySet(),
-    val popupFolders: Map<String, List<String>> = emptyMap(),
     val scrollerSide: String = "RIGHT",
     val waveIdleAlphaPercent: Int = 40,
     val appLanguage: String = "system",
@@ -62,7 +61,6 @@ object LauncherBackupCodec {
         appendIntField(sb, "version", data.version, indent = 2, trailingComma = true)
         appendStringListField(sb, "favorites", data.favorites, indent = 2, trailingComma = true)
         appendStringListField(sb, "hiddenApps", data.hiddenApps.toList(), indent = 2, trailingComma = true)
-        appendStringListMapField(sb, "popupFolders", data.popupFolders, indent = 2, trailingComma = true)
         appendField(sb, "scrollerSide", data.scrollerSide, indent = 2, trailingComma = true)
         appendIntField(sb, "waveIdleAlphaPercent", data.waveIdleAlphaPercent, indent = 2, trailingComma = true)
         appendField(sb, "appLanguage", data.appLanguage, indent = 2, trailingComma = true)
@@ -123,7 +121,6 @@ object LauncherBackupCodec {
             version = version,
             favorites = asStringList(root["favorites"]),
             hiddenApps = asStringList(root["hiddenApps"]).toSet(),
-            popupFolders = asStringListMap(root["popupFolders"]),
             scrollerSide = (root["scrollerSide"] as? String)?.takeIf { it.isNotBlank() } ?: "RIGHT",
             waveIdleAlphaPercent = ((root["waveIdleAlphaPercent"] as? Number)?.toInt() ?: 40).coerceIn(0, 100),
             appLanguage = (root["appLanguage"] as? String)?.takeIf { it.isNotBlank() } ?: "system",

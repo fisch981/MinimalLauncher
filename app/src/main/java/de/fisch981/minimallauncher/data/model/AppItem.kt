@@ -10,7 +10,6 @@ data class AppItem(
     val userHandle: UserHandle,
     val icon: Bitmap? = null,
     val isFavorite: Boolean = false,
-    val subApps: List<AppItem> = emptyList(),
     val isHidden: Boolean = false,
     val originalLabel: String = label
 ) {

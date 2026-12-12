@@ -17,12 +17,6 @@ class LauncherBackupCodecTest {
                 "com.example.notes/com.example.notes.NotesActivity#0"
             ),
             hiddenApps = setOf("com.example.hidden/com.example.hidden.Launcher#0"),
-            popupFolders = mapOf(
-                "com.example.camera/com.example.camera.MainActivity#0" to listOf(
-                    "com.example.gallery/com.example.gallery.Main#0",
-                    "com.example.editor/com.example.editor.Edit#0"
-                )
-            ),
             scrollerSide = "BOTH",
             waveIdleAlphaPercent = 25,
             appLanguage = "de",
@@ -81,7 +75,6 @@ class LauncherBackupCodecTest {
         assertEquals(LauncherBackupCodec.CURRENT_VERSION, decoded.version)
         assertEquals(original.favorites, decoded.favorites)
         assertEquals(original.hiddenApps, decoded.hiddenApps)
-        assertEquals(original.popupFolders, decoded.popupFolders)
         assertEquals("BOTH", decoded.scrollerSide)
         assertEquals(25, decoded.waveIdleAlphaPercent)
         assertEquals("de", decoded.appLanguage)
