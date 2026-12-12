@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.5.1] - 2026-12-12
+
+### Deutsch
+- **24-Stunden-Auto-Updater-Test-Release:** Reine Versionsanhebung ohne funktionale Änderungen zum automatischen Testen der täglichen Hintergrundprüfung (`WorkManager`) und des WLAN-Vorabdownloads ab `v1.5.0`.
+
+### English
+- **24-Hour Auto-Updater Verification Release:** Version-only bump with no functional changes to test automatic 24-hour background update discovery (`WorkManager`) and Wi-Fi pre-download from `v1.5.0`.
+
+---
+
 ## [1.5.0] - 2026-12-12
 
 ### Deutsch
