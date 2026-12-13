@@ -5,6 +5,10 @@
 [![Release](https://img.shields.io/github/v/release/fisch981/MinimalLauncher?style=flat-square)](https://github.com/fisch981/MinimalLauncher/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0+-black.svg?style=flat-square)](https://android.com)
 
+<p align="center">
+  <img src="screenshots/promo-story.jpg" width="320" alt="MinimalLauncher – Weniger Ablenkung. Mehr Fokus." />
+</p>
+
 ---
 
 ## 🇩🇪 Deutsch
