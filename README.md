@@ -97,7 +97,12 @@ The signed APK is generated at `app/build/outputs/apk/release/MinimalLauncher-re
 | Homescreen & Gesten / Gestures | Header & Widgets | Schriftarten & Größen / Typography |
 | :---: | :---: | :---: |
 | <img src="screenshots/05-settings-home-gestures.png" width="210" alt="Homescreen & Gesten" /> | <img src="screenshots/06-settings-header-widgets.png" width="210" alt="Header & Widgets" /> | <img src="screenshots/07-settings-typography.png" width="210" alt="Schriftarten & Größen" /> |
-| Favoriten, ausgeblendete Apps, Haltezeit & Wisch-/Tipp-Gesten<br>*Favorites, hidden apps, long-press delay & swipe/tap gestures* | Uhrzeit, Datum, Akku, Wecker, Medienplayer & Statusleiste<br>*Clock, date, battery, next alarm, media player & status bar* | Live-Vorschau mit getrennten Schriftarten, Größen & Abständen<br>*Live preview with separate font families, sizes & spacing* |
+| Favoriten, ausgeblendete Apps, Haltezeit, Auto-Rückkehr & Gesten<br>*Favorites, hidden apps, long-press delay, auto-return & gestures* | Uhrzeit, Datum, Akku, Wecker, Medienplayer & Statusleiste<br>*Clock, date, battery, next alarm, media player & status bar* | Live-Vorschau mit getrennten Schriftarten, Größen & Abständen<br>*Live preview with separate font families, sizes & spacing* |
+
+| Icons & Alphabet-Welle / Icons & Wave | System, Sprache & Updates / System & Updates |
+| :---: | :---: |
+| <img src="screenshots/08-settings-icons-wave.png" width="210" alt="Icons & Alphabet-Welle" /> | <img src="screenshots/09-settings-system-updates.png" width="210" alt="System, Sprache & Updates" /> |
+| Icon-Pack, flüssiges Wellen-Scrollen/Ausweichen & individuelle Wellen-Höhe<br>*Icon pack, smooth wave scroll/shift & custom bottom-anchored wave height* | Standard-Launcher, Sprache, GitHub Auto-Updater & Backup<br>*Default launcher, language, GitHub auto-updater & backup* |
 
 ---
 

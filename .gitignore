@@ -30,3 +30,6 @@ local.properties
 # Personal sample data (never commit)
 samples/
 *.novabackup
+
+# Raw Paparazzi snapshot artifacts (final PNGs live in screenshots/)
+app/src/test/snapshots/

@@ -71,11 +71,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.fisch981.minimallauncher.BuildConfig
 import de.fisch981.minimallauncher.data.model.AppItem
 import de.fisch981.minimallauncher.data.model.HomeGestureAction
 import de.fisch981.minimallauncher.data.model.ScrollerSide
 import de.fisch981.minimallauncher.data.repository.LauncherUtils
 import de.fisch981.minimallauncher.data.service.LauncherNotificationService
+import de.fisch981.minimallauncher.data.update.AppUpdateUiState
 import de.fisch981.minimallauncher.ui.theme.AppLanguage
 import de.fisch981.minimallauncher.ui.theme.BorderDark
 import de.fisch981.minimallauncher.ui.theme.DarkSurfaceVariant
@@ -166,108 +168,11 @@ fun SettingsScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(PureBlack)
-                .padding(top = 16.dp)
-        ) {
-            // Top App Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onClose) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = strings.back,
-                        tint = PureWhite
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = strings.settingsTitle,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PureWhite
-                )
-            }
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 24.dp)
-            ) {
-                item {
-                    SettingsCategoryRow(
-                        icon = Icons.Default.Apps,
-                        title = strings.sectionHomeApps,
-                        subtitle = strings.categoryHomeAppsSubtitle,
-                        onClick = { viewModel.openSettingsCategory(SettingsCategory.HOME_APPS) }
-                    )
-                    HorizontalDivider(color = BorderDark)
-
-                    SettingsCategoryRow(
-                        icon = Icons.Default.Schedule,
-                        title = strings.categoryHeaderWidgetsTitle,
-                        subtitle = strings.categoryHeaderWidgetsSubtitle,
-                        onClick = { viewModel.openSettingsCategory(SettingsCategory.HEADER_WIDGETS) }
-                    )
-                    HorizontalDivider(color = BorderDark)
-
-                    SettingsCategoryRow(
-                        icon = Icons.Default.Notifications,
-                        title = strings.categoryNotificationsTitle,
-                        subtitle = strings.categoryNotificationsSubtitle,
-                        onClick = { viewModel.openSettingsCategory(SettingsCategory.NOTIFICATIONS) }
-                    )
-                    HorizontalDivider(color = BorderDark)
-
-                    SettingsCategoryRow(
-                        icon = Icons.Default.TextFields,
-                        title = strings.typographyTitle,
-                        subtitle = strings.typographySubtitle,
-                        onClick = { viewModel.openSettingsCategory(SettingsCategory.TYPOGRAPHY) }
-                    )
-                    HorizontalDivider(color = BorderDark)
-
-                    SettingsCategoryRow(
-                        icon = Icons.Default.Tune,
-                        title = strings.categoryIconsWaveTitle,
-                        subtitle = strings.categoryIconsWaveSubtitle,
-                        onClick = { viewModel.openSettingsCategory(SettingsCategory.ICONS_WAVE) }
-                    )
-                    HorizontalDivider(color = BorderDark)
-
-                    SettingsCategoryRow(
-                        icon = Icons.Default.BarChart,
-                        title = strings.sectionUsageStats,
-                        subtitle = strings.usageStatsSubtitle,
-                        onClick = { viewModel.openSettingsCategory(SettingsCategory.USAGE_STATS) }
-                    )
-                    HorizontalDivider(color = BorderDark)
-
-                    SettingsCategoryRow(
-                        icon = Icons.Default.Settings,
-                        title = strings.categorySystemBackupTitle,
-                        subtitle = strings.categorySystemBackupSubtitle,
-                        onClick = { viewModel.openSettingsCategory(SettingsCategory.SYSTEM_BACKUP) }
-                    )
-                }
-
-                item {
-                    Spacer(modifier = Modifier.height(32.dp))
-                    Text(
-                        text = "MinimalLauncher v1.5.1",
-                        color = GrayMedium,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(bottom = 32.dp)
-                    )
-                }
-            }
-        }
+        SettingsOverviewContent(
+            versionName = BuildConfig.VERSION_NAME,
+            onClose = onClose,
+            onSelectCategory = { viewModel.openSettingsCategory(it) }
+        )
 
         when (activeSettingsCategory) {
             SettingsCategory.HOME_APPS -> HomeAppsSubScreen(
@@ -336,6 +241,118 @@ fun SettingsScreen(
                 onUnhideApp = { viewModel.unhideApp(it) },
                 onBack = { viewModel.setHiddenAppsOpen(false) }
             )
+        }
+    }
+}
+
+@Composable
+internal fun SettingsOverviewContent(
+    versionName: String,
+    onClose: () -> Unit,
+    onSelectCategory: (SettingsCategory) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalAppStrings.current
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(PureBlack)
+            .padding(top = 16.dp)
+    ) {
+        // Top App Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onClose) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = strings.back,
+                    tint = PureWhite
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = strings.settingsTitle,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Bold,
+                color = PureWhite
+            )
+        }
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp)
+        ) {
+            item {
+                SettingsCategoryRow(
+                    icon = Icons.Default.Apps,
+                    title = strings.sectionHomeApps,
+                    subtitle = strings.categoryHomeAppsSubtitle,
+                    onClick = { onSelectCategory(SettingsCategory.HOME_APPS) }
+                )
+                HorizontalDivider(color = BorderDark)
+
+                SettingsCategoryRow(
+                    icon = Icons.Default.Schedule,
+                    title = strings.categoryHeaderWidgetsTitle,
+                    subtitle = strings.categoryHeaderWidgetsSubtitle,
+                    onClick = { onSelectCategory(SettingsCategory.HEADER_WIDGETS) }
+                )
+                HorizontalDivider(color = BorderDark)
+
+                SettingsCategoryRow(
+                    icon = Icons.Default.Notifications,
+                    title = strings.categoryNotificationsTitle,
+                    subtitle = strings.categoryNotificationsSubtitle,
+                    onClick = { onSelectCategory(SettingsCategory.NOTIFICATIONS) }
+                )
+                HorizontalDivider(color = BorderDark)
+
+                SettingsCategoryRow(
+                    icon = Icons.Default.TextFields,
+                    title = strings.typographyTitle,
+                    subtitle = strings.typographySubtitle,
+                    onClick = { onSelectCategory(SettingsCategory.TYPOGRAPHY) }
+                )
+                HorizontalDivider(color = BorderDark)
+
+                SettingsCategoryRow(
+                    icon = Icons.Default.Tune,
+                    title = strings.categoryIconsWaveTitle,
+                    subtitle = strings.categoryIconsWaveSubtitle,
+                    onClick = { onSelectCategory(SettingsCategory.ICONS_WAVE) }
+                )
+                HorizontalDivider(color = BorderDark)
+
+                SettingsCategoryRow(
+                    icon = Icons.Default.BarChart,
+                    title = strings.sectionUsageStats,
+                    subtitle = strings.usageStatsSubtitle,
+                    onClick = { onSelectCategory(SettingsCategory.USAGE_STATS) }
+                )
+                HorizontalDivider(color = BorderDark)
+
+                SettingsCategoryRow(
+                    icon = Icons.Default.Settings,
+                    title = strings.categorySystemBackupTitle,
+                    subtitle = strings.categorySystemBackupSubtitle,
+                    onClick = { onSelectCategory(SettingsCategory.SYSTEM_BACKUP) }
+                )
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(32.dp))
+                Text(
+                    text = "MinimalLauncher v$versionName",
+                    color = GrayMedium,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(bottom = 32.dp)
+                )
+            }
         }
     }
 }
@@ -438,7 +455,6 @@ private fun HomeAppsSubScreen(
     viewModel: LauncherViewModel,
     onBack: () -> Unit
 ) {
-    val strings = LocalAppStrings.current
     val uiState by viewModel.launcherState.collectAsState()
     val showRecentApps by viewModel.showRecentApps.collectAsState()
     val showBottomActions by viewModel.showBottomActions.collectAsState()
@@ -448,37 +464,84 @@ private fun HomeAppsSubScreen(
     val homeSwipeUpAction by viewModel.homeSwipeUpAction.collectAsState()
     val homeDoubleTapAction by viewModel.homeDoubleTapAction.collectAsState()
 
+    HomeAppsSubScreenContent(
+        favoriteCount = uiState.favoriteApps.size,
+        showRecentApps = showRecentApps,
+        hiddenCount = uiState.hiddenApps.size,
+        showBottomActions = showBottomActions,
+        appLongPressDelayMs = appLongPressDelayMs,
+        drawerAutoReturnSeconds = drawerAutoReturnSeconds,
+        homeSwipeDownAction = homeSwipeDownAction,
+        homeSwipeUpAction = homeSwipeUpAction,
+        homeDoubleTapAction = homeDoubleTapAction,
+        onBack = onBack,
+        onManageFavoritesClick = { viewModel.setManageFavoritesOpen(true) },
+        onToggleRecentApps = { viewModel.toggleShowRecentApps(it) },
+        onHiddenAppsClick = { viewModel.setHiddenAppsOpen(true) },
+        onToggleBottomActions = { viewModel.toggleShowBottomActions(it) },
+        onLongPressDelayChange = { viewModel.setAppLongPressDelayMs(it) },
+        onDrawerAutoReturnChange = { viewModel.setDrawerAutoReturnSeconds(it) },
+        onSwipeDownChange = { viewModel.setHomeSwipeDownAction(it) },
+        onSwipeUpChange = { viewModel.setHomeSwipeUpAction(it) },
+        onDoubleTapChange = { viewModel.setHomeDoubleTapAction(it) }
+    )
+}
+
+@Composable
+internal fun HomeAppsSubScreenContent(
+    favoriteCount: Int,
+    showRecentApps: Boolean,
+    hiddenCount: Int,
+    showBottomActions: Boolean,
+    appLongPressDelayMs: Int,
+    drawerAutoReturnSeconds: Int,
+    homeSwipeDownAction: HomeGestureAction,
+    homeSwipeUpAction: HomeGestureAction,
+    homeDoubleTapAction: HomeGestureAction,
+    onBack: () -> Unit,
+    onManageFavoritesClick: () -> Unit = {},
+    onToggleRecentApps: (Boolean) -> Unit = {},
+    onHiddenAppsClick: () -> Unit = {},
+    onToggleBottomActions: (Boolean) -> Unit = {},
+    onLongPressDelayChange: (Int) -> Unit = {},
+    onDrawerAutoReturnChange: (Int) -> Unit = {},
+    onSwipeDownChange: (HomeGestureAction) -> Unit = {},
+    onSwipeUpChange: (HomeGestureAction) -> Unit = {},
+    onDoubleTapChange: (HomeGestureAction) -> Unit = {}
+) {
+    val strings = LocalAppStrings.current
+
     SettingsSubPageScaffold(title = strings.sectionHomeApps, onBack = onBack) {
         item {
             Spacer(modifier = Modifier.height(8.dp))
             SettingItem(
                 title = strings.manageFavoritesTitle,
-                subtitle = strings.manageFavoritesSubtitle(uiState.favoriteApps.size),
-                onClick = { viewModel.setManageFavoritesOpen(true) }
+                subtitle = strings.manageFavoritesSubtitle(favoriteCount),
+                onClick = onManageFavoritesClick
             )
 
             SettingSwitchItem(
                 title = strings.showRecentAppsTitle,
                 subtitle = strings.showRecentAppsSubtitle,
                 checked = showRecentApps,
-                onCheckedChange = { viewModel.toggleShowRecentApps(it) }
+                onCheckedChange = onToggleRecentApps
             )
 
             SettingItem(
                 title = strings.hiddenAppsTitle,
-                subtitle = if (uiState.hiddenApps.isEmpty()) {
+                subtitle = if (hiddenCount == 0) {
                     strings.noHiddenApps
                 } else {
-                    strings.hiddenAppsManageSubtitle(uiState.hiddenApps.size)
+                    strings.hiddenAppsManageSubtitle(hiddenCount)
                 },
-                onClick = { viewModel.setHiddenAppsOpen(true) }
+                onClick = onHiddenAppsClick
             )
 
             SettingSwitchItem(
                 title = strings.showBottomActionsTitle,
                 subtitle = strings.showBottomActionsSubtitle,
                 checked = showBottomActions,
-                onCheckedChange = { viewModel.toggleShowBottomActions(it) }
+                onCheckedChange = onToggleBottomActions
             )
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))
@@ -518,7 +581,7 @@ private fun HomeAppsSubScreen(
                     value = appLongPressDelayMs.toFloat(),
                     onValueChange = { raw ->
                         val snapped = ((raw / 50f).roundToInt() * 50).coerceIn(250, 2000)
-                        viewModel.setAppLongPressDelayMs(snapped)
+                        onLongPressDelayChange(snapped)
                     },
                     valueRange = 250f..2000f,
                     colors = SliderDefaults.colors(
@@ -564,7 +627,7 @@ private fun HomeAppsSubScreen(
                     value = drawerAutoReturnSeconds.toFloat(),
                     onValueChange = { raw ->
                         val snapped = ((raw / 5f).roundToInt() * 5).coerceIn(0, 120)
-                        viewModel.setDrawerAutoReturnSeconds(snapped)
+                        onDrawerAutoReturnChange(snapped)
                     },
                     valueRange = 0f..120f,
                     colors = SliderDefaults.colors(
@@ -582,21 +645,21 @@ private fun HomeAppsSubScreen(
                 title = strings.gestureSwipeDownTitle,
                 subtitle = strings.gestureSwipeDownSubtitle,
                 selectedAction = homeSwipeDownAction,
-                onSelectAction = { viewModel.setHomeSwipeDownAction(it) }
+                onSelectAction = onSwipeDownChange
             )
 
             HomeGestureSelector(
                 title = strings.gestureSwipeUpTitle,
                 subtitle = strings.gestureSwipeUpSubtitle,
                 selectedAction = homeSwipeUpAction,
-                onSelectAction = { viewModel.setHomeSwipeUpAction(it) }
+                onSelectAction = onSwipeUpChange
             )
 
             HomeGestureSelector(
                 title = strings.gestureDoubleTapTitle,
                 subtitle = strings.gestureDoubleTapSubtitle,
                 selectedAction = homeDoubleTapAction,
-                onSelectAction = { viewModel.setHomeDoubleTapAction(it) }
+                onSelectAction = onDoubleTapChange
             )
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -788,7 +851,6 @@ private fun IconsWaveSubScreen(
     viewModel: LauncherViewModel,
     onBack: () -> Unit
 ) {
-    val strings = LocalAppStrings.current
     val showAppIcons by viewModel.showAppIcons.collectAsState()
     val scrollerSide by viewModel.scrollerSide.collectAsState()
     val waveIdleAlphaPercent by viewModel.waveIdleAlphaPercent.collectAsState()
@@ -798,6 +860,49 @@ private fun IconsWaveSubScreen(
     val smoothWaveShift by viewModel.smoothWaveShift.collectAsState()
     val isLinesInstalled = viewModel.iconPackManager.isLinesPackInstalled()
 
+    IconsWaveSubScreenContent(
+        showAppIcons = showAppIcons,
+        isLinesInstalled = isLinesInstalled,
+        smoothWaveScroll = smoothWaveScroll,
+        smoothWaveShift = smoothWaveShift,
+        scrollerSide = scrollerSide,
+        waveIdleAlphaPercent = waveIdleAlphaPercent,
+        waveCustomHeightEnabled = waveCustomHeightEnabled,
+        waveHeightPercent = waveHeightPercent,
+        onBack = onBack,
+        onToggleAppIcons = { viewModel.toggleShowAppIcons(it) },
+        onReloadIcons = { viewModel.reloadIcons() },
+        onToggleSmoothWaveScroll = { viewModel.toggleSmoothWaveScroll(it) },
+        onToggleSmoothWaveShift = { viewModel.toggleSmoothWaveShift(it) },
+        onSelectScrollerSide = { viewModel.setScrollerSide(it) },
+        onWaveIdleAlphaChange = { viewModel.setWaveIdleAlphaPercent(it) },
+        onToggleWaveCustomHeight = { viewModel.toggleWaveCustomHeight(it) },
+        onWaveHeightPercentChange = { viewModel.setWaveHeightPercent(it) }
+    )
+}
+
+@Composable
+internal fun IconsWaveSubScreenContent(
+    showAppIcons: Boolean,
+    isLinesInstalled: Boolean,
+    smoothWaveScroll: Boolean,
+    smoothWaveShift: Boolean,
+    scrollerSide: ScrollerSide,
+    waveIdleAlphaPercent: Int,
+    waveCustomHeightEnabled: Boolean,
+    waveHeightPercent: Int,
+    onBack: () -> Unit,
+    onToggleAppIcons: (Boolean) -> Unit = {},
+    onReloadIcons: () -> Unit = {},
+    onToggleSmoothWaveScroll: (Boolean) -> Unit = {},
+    onToggleSmoothWaveShift: (Boolean) -> Unit = {},
+    onSelectScrollerSide: (ScrollerSide) -> Unit = {},
+    onWaveIdleAlphaChange: (Int) -> Unit = {},
+    onToggleWaveCustomHeight: (Boolean) -> Unit = {},
+    onWaveHeightPercentChange: (Int) -> Unit = {}
+) {
+    val strings = LocalAppStrings.current
+
     SettingsSubPageScaffold(title = strings.categoryIconsWaveTitle, onBack = onBack) {
         item {
             Spacer(modifier = Modifier.height(8.dp))
@@ -805,27 +910,27 @@ private fun IconsWaveSubScreen(
                 title = strings.showAppIconsTitle,
                 subtitle = strings.showAppIconsSubtitle,
                 checked = showAppIcons,
-                onCheckedChange = { viewModel.toggleShowAppIcons(it) }
+                onCheckedChange = onToggleAppIcons
             )
 
             SettingItem(
                 title = strings.linesPackStatusTitle,
                 subtitle = if (isLinesInstalled) strings.linesPackActiveSubtitle else strings.linesPackInactiveSubtitle,
-                onClick = { viewModel.reloadIcons() }
+                onClick = onReloadIcons
             )
 
             SettingSwitchItem(
                 title = strings.smoothWaveScrollTitle,
                 subtitle = strings.smoothWaveScrollSubtitle,
                 checked = smoothWaveScroll,
-                onCheckedChange = { viewModel.toggleSmoothWaveScroll(it) }
+                onCheckedChange = onToggleSmoothWaveScroll
             )
 
             SettingSwitchItem(
                 title = strings.smoothWaveShiftTitle,
                 subtitle = strings.smoothWaveShiftSubtitle,
                 checked = smoothWaveShift,
-                onCheckedChange = { viewModel.toggleSmoothWaveShift(it) }
+                onCheckedChange = onToggleSmoothWaveShift
             )
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))
@@ -865,7 +970,7 @@ private fun IconsWaveSubScreen(
                                     if (selected) PureWhite else BorderDark,
                                     RoundedCornerShape(8.dp)
                                 )
-                                .clickable { viewModel.setScrollerSide(option) }
+                                .clickable { onSelectScrollerSide(option) }
                                 .padding(vertical = 10.dp, horizontal = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
@@ -917,7 +1022,7 @@ private fun IconsWaveSubScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 Slider(
                     value = waveIdleAlphaPercent.toFloat(),
-                    onValueChange = { viewModel.setWaveIdleAlphaPercent(it.roundToInt()) },
+                    onValueChange = { onWaveIdleAlphaChange(it.roundToInt()) },
                     valueRange = 0f..100f,
                     colors = SliderDefaults.colors(
                         thumbColor = PureWhite,
@@ -933,7 +1038,7 @@ private fun IconsWaveSubScreen(
                 title = strings.waveCustomHeightTitle,
                 subtitle = strings.waveCustomHeightSubtitle,
                 checked = waveCustomHeightEnabled,
-                onCheckedChange = { viewModel.toggleWaveCustomHeight(it) }
+                onCheckedChange = onToggleWaveCustomHeight
             )
 
             if (waveCustomHeightEnabled) {
@@ -970,7 +1075,7 @@ private fun IconsWaveSubScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Slider(
                         value = waveHeightPercent.toFloat(),
-                        onValueChange = { viewModel.setWaveHeightPercent(it.roundToInt()) },
+                        onValueChange = { onWaveHeightPercentChange(it.roundToInt()) },
                         valueRange = 40f..100f,
                         colors = SliderDefaults.colors(
                             thumbColor = PureWhite,
@@ -1010,6 +1115,64 @@ private fun SystemBackupSubScreen(
             viewModel.setUpdateNotifications(false)
         }
     }
+
+    SystemBackupSubScreenContent(
+        isDefaultLauncher = isDefaultLauncher,
+        appLanguage = appLanguage,
+        updateUiState = updateUiState,
+        autoUpdateCheck = autoUpdateCheck,
+        autoDownloadOnWifi = autoDownloadOnWifi,
+        updateNotifications = updateNotifications,
+        customIconsCount = customIconsCount,
+        onBack = onBack,
+        onRequestDefaultLauncher = onRequestDefaultLauncher,
+        onSelectLanguage = { viewModel.setAppLanguage(it) },
+        onOpenUpdateDialog = { viewModel.openUpdateDialog() },
+        onCheckForUpdatesNow = { viewModel.checkForUpdatesNow() },
+        onToggleAutoUpdateCheck = { viewModel.setAutoUpdateCheck(it) },
+        onToggleAutoDownloadOnWifi = { viewModel.setAutoDownloadOnWifi(it) },
+        onToggleUpdateNotifications = { enabled ->
+            viewModel.setUpdateNotifications(enabled)
+            if (enabled &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !AppUpdateNotifier.hasNotificationPermission(context)
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
+        onExportBackup = onExportBackup,
+        onImportBackup = onImportBackup,
+        onImportNovaBackup = onImportNovaBackup,
+        onClearCustomIcons = {
+            viewModel.clearCustomIcons()
+            Toast.makeText(context, strings.novaMappingsResetToast, Toast.LENGTH_SHORT).show()
+        }
+    )
+}
+
+@Composable
+internal fun SystemBackupSubScreenContent(
+    isDefaultLauncher: Boolean,
+    appLanguage: AppLanguage,
+    updateUiState: AppUpdateUiState,
+    autoUpdateCheck: Boolean,
+    autoDownloadOnWifi: Boolean,
+    updateNotifications: Boolean,
+    customIconsCount: Int,
+    onBack: () -> Unit,
+    onRequestDefaultLauncher: () -> Unit = {},
+    onSelectLanguage: (AppLanguage) -> Unit = {},
+    onOpenUpdateDialog: () -> Unit = {},
+    onCheckForUpdatesNow: () -> Unit = {},
+    onToggleAutoUpdateCheck: (Boolean) -> Unit = {},
+    onToggleAutoDownloadOnWifi: (Boolean) -> Unit = {},
+    onToggleUpdateNotifications: (Boolean) -> Unit = {},
+    onExportBackup: () -> Unit = {},
+    onImportBackup: () -> Unit = {},
+    onImportNovaBackup: () -> Unit = {},
+    onClearCustomIcons: () -> Unit = {}
+) {
+    val strings = LocalAppStrings.current
 
     SettingsSubPageScaffold(title = strings.categorySystemBackupTitle, onBack = onBack) {
         item {
@@ -1100,7 +1263,7 @@ private fun SystemBackupSubScreen(
                                     if (selected) PureWhite else BorderDark,
                                     RoundedCornerShape(8.dp)
                                 )
-                                .clickable { viewModel.setAppLanguage(option) }
+                                .clickable { onSelectLanguage(option) }
                                 .padding(vertical = 10.dp, horizontal = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
@@ -1176,9 +1339,9 @@ private fun SystemBackupSubScreen(
                     Button(
                         onClick = {
                             if (availableUpdate != null) {
-                                viewModel.openUpdateDialog()
+                                onOpenUpdateDialog()
                             } else {
-                                viewModel.checkForUpdatesNow()
+                                onCheckForUpdatesNow()
                             }
                         },
                         enabled = !updateUiState.isChecking,
@@ -1214,29 +1377,21 @@ private fun SystemBackupSubScreen(
                 title = strings.autoUpdateCheckTitle,
                 subtitle = strings.autoUpdateCheckSubtitle,
                 checked = autoUpdateCheck,
-                onCheckedChange = { viewModel.setAutoUpdateCheck(it) }
+                onCheckedChange = onToggleAutoUpdateCheck
             )
 
             SettingSwitchItem(
                 title = strings.autoDownloadWifiTitle,
                 subtitle = strings.autoDownloadWifiSubtitle,
                 checked = autoDownloadOnWifi,
-                onCheckedChange = { viewModel.setAutoDownloadOnWifi(it) }
+                onCheckedChange = onToggleAutoDownloadOnWifi
             )
 
             SettingSwitchItem(
                 title = strings.updateNotificationsTitle,
                 subtitle = strings.updateNotificationsSubtitle,
                 checked = updateNotifications,
-                onCheckedChange = { enabled ->
-                    viewModel.setUpdateNotifications(enabled)
-                    if (enabled &&
-                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                        !AppUpdateNotifier.hasNotificationPermission(context)
-                    ) {
-                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
-                }
+                onCheckedChange = onToggleUpdateNotifications
             )
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))
@@ -1268,10 +1423,7 @@ private fun SystemBackupSubScreen(
                 SettingItem(
                     title = strings.resetNovaMappingsTitle,
                     subtitle = strings.resetNovaMappingsSubtitle(customIconsCount),
-                    onClick = {
-                        viewModel.clearCustomIcons()
-                        Toast.makeText(context, strings.novaMappingsResetToast, Toast.LENGTH_SHORT).show()
-                    }
+                    onClick = onClearCustomIcons
                 )
             }
             Spacer(modifier = Modifier.height(24.dp))

@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.5.2] - 2026-12-13
+
+### Deutsch
+- **Automatisierte Compose-Screenshots & GitHub-README aktualisiert:** Die Einstellungs-Seiten wurden als zustandslose Compose-Komponenten herausgelöst und mit **Paparazzi** direkt aus dem echten UI-Code gerendert (`04-settings-overview.png`, `05-settings-home-gestures.png` sowie neu `08-settings-icons-wave.png` und `09-settings-system-updates.png`). Die Versionsanzeige in den Einstellungen liest nun automatisch `BuildConfig.VERSION_NAME`.
+
+### English
+- **Automated Compose Screenshots & GitHub README Update:** Extracted stateless settings UI composables and set up **Paparazzi** screenshot rendering directly from the real Compose UI (`04-settings-overview.png`, `05-settings-home-gestures.png`, plus new `08-settings-icons-wave.png` and `09-settings-system-updates.png`). The settings version footer now reads `BuildConfig.VERSION_NAME` dynamically.
+
+---
+
 ## [1.5.1] - 2026-12-12
 
 ### Deutsch
