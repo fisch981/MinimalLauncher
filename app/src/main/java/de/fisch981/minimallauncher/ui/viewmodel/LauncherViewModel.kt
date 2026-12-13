@@ -3,7 +3,9 @@ package de.fisch981.minimallauncher.ui.viewmodel
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Process
+import java.util.Locale
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.fisch981.minimallauncher.BuildConfig
@@ -196,6 +198,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     val updateNotifications: StateFlow<Boolean> = favoritesRepository.updateNotificationsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    val updateNotificationPermissionPrompted: StateFlow<Boolean> =
+        favoritesRepository.updateNotificationPermissionPromptedFlow
+            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    private val _hasNotificationPermission = MutableStateFlow(
+        AppUpdateNotifier.hasNotificationPermission(application)
+    )
+    val hasNotificationPermission: StateFlow<Boolean> = _hasNotificationPermission.asStateFlow()
+
+    private var lastForegroundCheckAttemptMs: Long = 0L
+    private var isForegroundCheckRunning: Boolean = false
 
     private val _isUpdateDialogOpen = MutableStateFlow(false)
     val isUpdateDialogOpen: StateFlow<Boolean> = _isUpdateDialogOpen.asStateFlow()
@@ -971,6 +985,35 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun refreshNotificationPermissionStatus() {
+        val granted = AppUpdateNotifier.hasNotificationPermission(getApplication())
+        _hasNotificationPermission.value = granted
+        if (!granted) {
+            viewModelScope.launch {
+                if (favoritesRepository.updateNotificationsFlow.first()) {
+                    favoritesRepository.setUpdateNotifications(false)
+                }
+            }
+        }
+    }
+
+    suspend fun shouldPromptUpdateNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        if (AppUpdateNotifier.hasNotificationPermission(getApplication())) return false
+        return !favoritesRepository.updateNotificationPermissionPromptedFlow.first()
+    }
+
+    fun onNotificationPermissionResult(granted: Boolean) {
+        _hasNotificationPermission.value = granted
+        viewModelScope.launch {
+            favoritesRepository.setUpdateNotificationPermissionPrompted(true)
+            favoritesRepository.setUpdateNotifications(granted)
+            if (!granted) {
+                AppUpdateNotifier.cancelUpdateNotification(getApplication())
+            }
+        }
+    }
+
     fun openUpdateDialog() {
         _isUpdateDialogOpen.value = true
     }
@@ -986,15 +1029,107 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun checkForUpdatesIfDue() {
+        if (isForegroundCheckRunning || _updateUiState.value.isChecking) return
+        viewModelScope.launch {
+            if (isForegroundCheckRunning || _updateUiState.value.isChecking) return@launch
+            if (!favoritesRepository.autoUpdateCheckFlow.first()) return@launch
+            val nowMs = System.currentTimeMillis()
+            val lastCheckedMs = favoritesRepository.updateLastCheckedMsFlow.first()
+            if (lastCheckedMs > 0L && nowMs - lastCheckedMs < AppUpdateChecker.AUTO_CHECK_INTERVAL_MS) {
+                return@launch
+            }
+            if (nowMs - lastForegroundCheckAttemptMs < AppUpdateChecker.FOREGROUND_ERROR_COOLDOWN_MS) {
+                return@launch
+            }
+            val appContext = getApplication<Application>()
+            if (!AppUpdateChecker.isNetworkConnected(appContext)) return@launch
+
+            isForegroundCheckRunning = true
+            lastForegroundCheckAttemptMs = nowMs
+            try {
+                val etag = favoritesRepository.updateEtagFlow.first()
+                when (val result = withContext(Dispatchers.IO) {
+                    AppUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME, etag)
+                }) {
+                    is UpdateCheckResult.NotModified -> {
+                        favoritesRepository.saveUpdateCheckTimestamp(nowMs)
+                        val cached = AppUpdateRelease.fromJson(
+                            favoritesRepository.cachedUpdateReleaseJsonFlow.first()
+                        )
+                        if (cached != null && AppUpdateChecker.isRemoteNewer(BuildConfig.VERSION_NAME, cached.versionName)) {
+                            handleForegroundUpdateFound(appContext, cached)
+                        } else if (cached != null) {
+                            favoritesRepository.clearCachedUpdateRelease()
+                        }
+                    }
+                    is UpdateCheckResult.UpToDate -> {
+                        favoritesRepository.saveUpdateCheckMetadata(
+                            checkedAtMs = nowMs,
+                            etag = result.etag,
+                            releaseJson = null
+                        )
+                        AppUpdateNotifier.cancelUpdateNotification(appContext)
+                    }
+                    is UpdateCheckResult.UpdateAvailable -> {
+                        favoritesRepository.saveUpdateCheckMetadata(
+                            checkedAtMs = nowMs,
+                            etag = result.etag,
+                            releaseJson = result.release.toJson()
+                        )
+                        handleForegroundUpdateFound(appContext, result.release)
+                    }
+                    is UpdateCheckResult.Error -> Unit
+                }
+            } finally {
+                isForegroundCheckRunning = false
+            }
+        }
+    }
+
+    private suspend fun handleForegroundUpdateFound(
+        appContext: Application,
+        release: AppUpdateRelease
+    ) {
+        val autoDownloadWifi = favoritesRepository.autoDownloadWifiFlow.first()
+        var isReadyToInstall = withContext(Dispatchers.IO) {
+            AppUpdateChecker.isApkCached(appContext, release)
+        }
+        if (!isReadyToInstall && autoDownloadWifi && AppUpdateChecker.isUnmeteredWifiConnected(appContext)) {
+            isReadyToInstall = withContext(Dispatchers.IO) {
+                try {
+                    AppUpdateChecker.downloadApk(appContext, release)
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+            }
+        }
+
+        val notifyEnabled = favoritesRepository.updateNotificationsFlow.first()
+        val lastNotified = favoritesRepository.updateNotifiedVersionFlow.first()
+        if (notifyEnabled && lastNotified != release.versionName) {
+            val isGerman = favoritesRepository.appLanguageFlow.first().isGerman(Locale.getDefault())
+            val shown = AppUpdateNotifier.showUpdateAvailableNotification(
+                context = appContext,
+                release = release,
+                isReadyToInstall = isReadyToInstall,
+                isGerman = isGerman
+            )
+            if (shown) {
+                favoritesRepository.setUpdateNotifiedVersion(release.versionName)
+            }
+        }
+    }
+
     fun checkForUpdatesNow() {
         if (_updateUiState.value.isChecking) return
         viewModelScope.launch {
             _updateUiState.update { it.copy(isChecking = true, lastError = null) }
             val appContext = getApplication<Application>()
-            val etag = favoritesRepository.updateEtagFlow.first()
             val nowMs = System.currentTimeMillis()
             when (val result = withContext(Dispatchers.IO) {
-                AppUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME, etag)
+                AppUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME, null)
             }) {
                 is UpdateCheckResult.NotModified -> {
                     favoritesRepository.saveUpdateCheckTimestamp(nowMs)

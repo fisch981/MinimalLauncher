@@ -72,6 +72,7 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_UPDATE_DISMISSED_VERSION = stringPreferencesKey("update_dismissed_version")
         private val KEY_UPDATE_NOTIFIED_VERSION = stringPreferencesKey("update_notified_version")
         private val KEY_CACHED_UPDATE_RELEASE = stringPreferencesKey("cached_update_release")
+        private val KEY_UPDATE_NOTIF_PROMPTED = booleanPreferencesKey("update_notif_permission_prompted")
     }
 
     val autoUpdateCheckFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
@@ -104,6 +105,10 @@ class FavoritesRepository(private val context: Context) {
 
     val cachedUpdateReleaseJsonFlow: Flow<String?> = context.dataStore.data.map { prefs ->
         prefs[KEY_CACHED_UPDATE_RELEASE]
+    }
+
+    val updateNotificationPermissionPromptedFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_UPDATE_NOTIF_PROMPTED] ?: false
     }
 
     val customIconsFlow: Flow<Map<String, String>> = context.dataStore.data.map { prefs ->
@@ -640,9 +645,16 @@ class FavoritesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setUpdateNotificationPermissionPrompted(prompted: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_UPDATE_NOTIF_PROMPTED] = prompted
+        }
+    }
+
     suspend fun clearCachedUpdateRelease() {
         context.dataStore.edit { prefs ->
             prefs.remove(KEY_CACHED_UPDATE_RELEASE)
+            prefs.remove(KEY_UPDATE_ETAG)
         }
     }
 

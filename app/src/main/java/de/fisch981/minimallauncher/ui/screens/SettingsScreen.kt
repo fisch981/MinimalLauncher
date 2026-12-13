@@ -1,11 +1,13 @@
 package de.fisch981.minimallauncher.ui.screens
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.core.app.ActivityCompat
 import java.text.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1107,13 +1109,13 @@ private fun SystemBackupSubScreen(
     val autoUpdateCheck by viewModel.autoUpdateCheck.collectAsState()
     val autoDownloadOnWifi by viewModel.autoDownloadOnWifi.collectAsState()
     val updateNotifications by viewModel.updateNotifications.collectAsState()
+    val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsState()
+    val notificationPrompted by viewModel.updateNotificationPermissionPrompted.collectAsState()
     val updateUiState by viewModel.updateUiState.collectAsState()
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (!granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            viewModel.setUpdateNotifications(false)
-        }
+        viewModel.onNotificationPermissionResult(granted)
     }
 
     SystemBackupSubScreenContent(
@@ -1122,7 +1124,7 @@ private fun SystemBackupSubScreen(
         updateUiState = updateUiState,
         autoUpdateCheck = autoUpdateCheck,
         autoDownloadOnWifi = autoDownloadOnWifi,
-        updateNotifications = updateNotifications,
+        updateNotifications = updateNotifications && hasNotificationPermission,
         customIconsCount = customIconsCount,
         onBack = onBack,
         onRequestDefaultLauncher = onRequestDefaultLauncher,
@@ -1132,12 +1134,25 @@ private fun SystemBackupSubScreen(
         onToggleAutoUpdateCheck = { viewModel.setAutoUpdateCheck(it) },
         onToggleAutoDownloadOnWifi = { viewModel.setAutoDownloadOnWifi(it) },
         onToggleUpdateNotifications = { enabled ->
-            viewModel.setUpdateNotifications(enabled)
-            if (enabled &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            if (!enabled) {
+                viewModel.setUpdateNotifications(false)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 !AppUpdateNotifier.hasNotificationPermission(context)
             ) {
-                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                val activity = context as? Activity
+                val canShowSystemDialog = !notificationPrompted || (
+                    activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
+                        activity,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    )
+                )
+                if (canShowSystemDialog) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    context.startActivity(AppUpdateNotifier.createNotificationSettingsIntent(context))
+                }
+            } else {
+                viewModel.setUpdateNotifications(true)
             }
         },
         onExportBackup = onExportBackup,

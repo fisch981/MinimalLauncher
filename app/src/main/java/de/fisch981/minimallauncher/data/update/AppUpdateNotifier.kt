@@ -35,9 +35,10 @@ object AppUpdateNotifier {
         release: AppUpdateRelease,
         isReadyToInstall: Boolean,
         isGerman: Boolean
-    ) {
-        if (!hasNotificationPermission(context)) return
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+    ): Boolean {
+        if (!hasNotificationPermission(context)) return false
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return false
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channelName = if (isGerman) "App-Updates" else "App updates"
@@ -92,6 +93,13 @@ object AppUpdateNotifier {
             .build()
 
         manager.notify(NOTIFICATION_ID, notification)
+        return true
+    }
+
+    fun createNotificationSettingsIntent(context: Context): Intent {
+        return Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
     }
 
     fun cancelUpdateNotification(context: Context) {

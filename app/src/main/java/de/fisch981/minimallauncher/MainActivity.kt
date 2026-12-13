@@ -1,12 +1,16 @@
 package de.fisch981.minimallauncher
 
+import android.Manifest
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,12 +33,25 @@ import de.fisch981.minimallauncher.ui.viewmodel.LauncherViewModel
 class MainActivity : ComponentActivity() {
 
     private val viewModel: LauncherViewModel by viewModels()
+    private var hasRequestedNotifPermissionThisSession = false
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        viewModel.onNotificationPermissionResult(granted)
+    }
 
     @OptIn(ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         handleUpdateIntent(intent)
+        viewModel.refreshNotificationPermissionStatus()
+        lifecycleScope.launch {
+            if (!hasRequestedNotifPermissionThisSession && viewModel.shouldPromptUpdateNotificationPermission()) {
+                hasRequestedNotifPermissionThisSession = true
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
 
         setContent {
             MinimalLauncherTheme {
@@ -117,6 +134,8 @@ class MainActivity : ComponentActivity() {
         viewModel.checkDefaultLauncher()
         viewModel.refreshMediaListener()
         viewModel.refreshNotifications()
+        viewModel.refreshNotificationPermissionStatus()
+        viewModel.checkForUpdatesIfDue()
         viewModel.onReturnToLauncher(closeSettings = false)
     }
 

@@ -14,6 +14,8 @@ object AppUpdateChecker {
     const val LATEST_RELEASE_URL =
         "https://api.github.com/repos/fisch981/MinimalLauncher/releases/latest"
     const val PREFERRED_APK_NAME = "MinimalLauncher-release.apk"
+    const val AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
+    const val FOREGROUND_ERROR_COOLDOWN_MS = 60L * 60L * 1000L
     private const val UPDATES_SUBDIR = "updates"
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 15_000
@@ -281,6 +283,13 @@ object AppUpdateChecker {
                 }
             }
         }
+    }
+
+    fun isNetworkConnected(context: Context): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     fun isUnmeteredWifiConnected(context: Context): Boolean {

@@ -6,6 +6,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.5.3] - 2026-12-13
+
+### Deutsch
+- **Zuverlässiger 24-Stunden-Update-Check:** Ergänzt `WorkManager` um einen stromsparenden Vordergrund-Check bei Rückkehr auf den Homescreen (`onResume`), sobald seit der letzten Prüfung mindestens 24 Stunden vergangen sind (inkl. 1-Stunden-Cooldown bei Netzwerkfehlern). Dadurch greift das 24h-Intervall pünktlich, auch wenn Androids Doze-Modus Hintergrundjobs verzögert.
+- **ETag- & Benachrichtigungs-Fixes:** Löscht beim Zurücksetzen des Update-Caches nun auch den gespeicherten `ETag`, umgeht beim manuellen „Jetzt prüfen“ veraltete ETags und markiert Update-Versionen erst dann als benachrichtigt, wenn die System-Benachrichtigung tatsächlich angezeigt werden konnte.
+- **Automatische Benachrichtigungsabfrage (Android 13+):** Fragt nach Installation/Start automatisch nach der Berechtigung zum Anzeigen eigener Update-Benachrichtigungen (`POST_NOTIFICATIONS`). Der Schalter *„Update-Benachrichtigungen“* in den Einstellungen spiegelt nun exakt den tatsächlichen Berechtigungsstatus wider und öffnet bei dauerhafter Ablehnung direkt die App-Benachrichtigungseinstellungen.
+
+### English
+- **Reliable 24-Hour Update Check:** Added a lightweight foreground fallback check on returning to the home screen (`onResume`) whenever at least 24 hours have elapsed since the last check (with a 1-hour error cooldown), ensuring the 24-hour interval runs on time even when Android Doze delays background work.
+- **ETag & Notification Fixes:** Clears the stored `ETag` alongside the cached release when resetting the update cache, bypasses stale ETags on manual checks, and only records a version as notified when the system notification was actually displayed.
+- **Automatic Notification Permission Prompt (Android 13+):** Automatically prompts for `POST_NOTIFICATIONS` on launch after installing/updating. The *Update notifications* switch in Settings now reflects the actual system permission state and opens Android's app notification settings if previously denied.
+
+---
+
 ## [1.5.2] - 2026-12-13
 
 ### Deutsch
