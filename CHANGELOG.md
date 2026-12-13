@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.5.4] - 2026-12-13
+
+### Deutsch
+- **Auto-Updater-Test-Release:** Reine Versionsanhebung ohne funktionale Änderungen zum Testen des zuverlässigen 24-Stunden-Auto-Updaters (inkl. Vordergrund-Fallback) und der Update-Benachrichtigung ab `v1.5.3`.
+
+### English
+- **Auto-Updater Verification Release:** Version-only bump with no functional changes to test the reliable 24-hour auto-updater (including foreground fallback) and update notifications from `v1.5.3`.
+
+---
+
 ## [1.5.3] - 2026-12-13
 
 ### Deutsch
