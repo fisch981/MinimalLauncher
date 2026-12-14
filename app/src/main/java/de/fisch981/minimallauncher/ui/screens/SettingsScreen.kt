@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TextFields
@@ -1351,6 +1352,21 @@ internal fun SystemBackupSubScreenContent(
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
+                    if (availableUpdate != null) {
+                        IconButton(
+                            onClick = onCheckForUpdatesNow,
+                            enabled = !updateUiState.isChecking,
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = strings.updateCheckNowButton,
+                                tint = if (updateUiState.isChecking) GrayMedium else GrayLight,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
                     Button(
                         onClick = {
                             if (availableUpdate != null) {

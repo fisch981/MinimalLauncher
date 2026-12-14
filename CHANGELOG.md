@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.5.7] - 2026-12-14
+
+### Deutsch
+- **Sofort auf das allerneueste Release aktualisieren:** Beim Öffnen des Update-Dialogs prüft der Launcher nun automatisch im Hintergrund via `ETag`, ob inzwischen eine noch neuere Version auf GitHub veröffentlicht wurde, und springt direkt darauf. Zusätzlich gibt es in den Einstellungen ein dezentes Aktualisieren-Symbol neben dem Update-Button, um auch bei bereits gefundenem Update jederzeit sofort neu suchen zu können.
+
+### English
+- **Always Jump to the Latest Release:** Opening the update dialog now silently checks GitHub via `ETag` in the background and automatically switches to any even newer release if available. Settings also includes a subtle refresh icon next to the update button to re-check manually at any time.
+
+---
+
 ## [1.5.6] - 2026-12-14
 
 ### Deutsch

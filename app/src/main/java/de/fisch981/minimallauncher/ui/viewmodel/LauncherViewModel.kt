@@ -1027,6 +1027,53 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun openUpdateDialog() {
         _isUpdateDialogOpen.value = true
+        refreshAvailableUpdateSilently()
+    }
+
+    private fun refreshAvailableUpdateSilently() {
+        if (_updateUiState.value.isChecking || _updateUiState.value.isDownloading) return
+        viewModelScope.launch {
+            if (_updateUiState.value.isChecking || _updateUiState.value.isDownloading) return@launch
+            val appContext = getApplication<Application>()
+            if (!AppUpdateChecker.isNetworkConnected(appContext)) return@launch
+            val etag = favoritesRepository.updateEtagFlow.first()
+            val nowMs = System.currentTimeMillis()
+            when (val result = withContext(Dispatchers.IO) {
+                AppUpdateChecker.checkLatestRelease(BuildConfig.VERSION_NAME, etag)
+            }) {
+                is UpdateCheckResult.NotModified -> {
+                    favoritesRepository.saveUpdateCheckTimestamp(nowMs)
+                }
+                is UpdateCheckResult.UpToDate -> {
+                    favoritesRepository.saveUpdateCheckMetadata(
+                        checkedAtMs = nowMs,
+                        etag = result.etag,
+                        releaseJson = null
+                    )
+                    AppUpdateNotifier.cancelUpdateNotification(appContext)
+                    _isUpdateDialogOpen.value = false
+                }
+                is UpdateCheckResult.UpdateAvailable -> {
+                    favoritesRepository.saveUpdateCheckMetadata(
+                        checkedAtMs = nowMs,
+                        etag = result.etag,
+                        releaseJson = result.release.toJson()
+                    )
+                    val isCached = withContext(Dispatchers.IO) {
+                        AppUpdateChecker.isApkCached(appContext, result.release)
+                    }
+                    _updateUiState.update {
+                        it.copy(
+                            availableRelease = result.release,
+                            isApkDownloaded = isCached,
+                            lastCheckedAtMs = nowMs,
+                            lastError = null
+                        )
+                    }
+                }
+                is UpdateCheckResult.Error -> Unit
+            }
+        }
     }
 
     fun closeUpdateDialog() {
