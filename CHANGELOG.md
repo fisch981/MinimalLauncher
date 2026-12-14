@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.5.5] - 2026-12-14
+
+### Deutsch
+- **72-Stunden-Erinnerung für ignorierte Updates:** Wenn eine Update-Meldung weggewischt oder der Homescreen-Hinweis über `×` geschlossen wird, erinnert der Launcher spätestens nach **72 Stunden** automatisch erneut an das noch verfügbare Update (sofern inzwischen keine neuere Version erschienen ist).
+
+### English
+- **72-Hour Reminder for Ignored Updates:** Dismissed update notifications and closed home screen update hints now automatically remind again after **72 hours** if the update is still pending.
+
+---
+
 ## [1.5.4] - 2026-12-13
 
 ### Deutsch

@@ -130,4 +130,30 @@ class AppUpdateCheckerTest {
         val restored = AppUpdateRelease.fromJson(release.toJson())
         assertEquals(release, restored)
     }
+
+    @Test
+    fun shouldNotifyForVersion_respects72HourReminderInterval() {
+        val t0 = 1_700_000_000_000L
+        val interval = AppUpdateChecker.UPDATE_REMINDER_INTERVAL_MS
+
+        assertTrue(AppUpdateChecker.shouldNotifyForVersion("1.5.5", null, 0L, t0))
+        assertTrue(AppUpdateChecker.shouldNotifyForVersion("1.5.5", "1.5.4", t0 - 1_000L, t0))
+        assertTrue(AppUpdateChecker.shouldNotifyForVersion("1.5.5", "1.5.5", 0L, t0))
+        assertFalse(AppUpdateChecker.shouldNotifyForVersion("1.5.5", "1.5.5", t0, t0 + interval - 1L))
+        assertTrue(AppUpdateChecker.shouldNotifyForVersion("1.5.5", "1.5.5", t0, t0 + interval))
+        assertTrue(AppUpdateChecker.shouldNotifyForVersion("1.5.5", "1.5.5", t0, t0 + interval + 60_000L))
+    }
+
+    @Test
+    fun isHomeHintDismissed_expiresAfter72Hours() {
+        val t0 = 1_700_000_000_000L
+        val interval = AppUpdateChecker.UPDATE_REMINDER_INTERVAL_MS
+
+        assertFalse(AppUpdateChecker.isHomeHintDismissed("1.5.5", null, 0L, t0))
+        assertFalse(AppUpdateChecker.isHomeHintDismissed("1.5.5", "1.5.4", t0, t0 + 1_000L))
+        assertFalse(AppUpdateChecker.isHomeHintDismissed("1.5.5", "1.5.5", 0L, t0))
+        assertTrue(AppUpdateChecker.isHomeHintDismissed("1.5.5", "1.5.5", t0, t0 + interval - 1L))
+        assertFalse(AppUpdateChecker.isHomeHintDismissed("1.5.5", "1.5.5", t0, t0 + interval))
+        assertFalse(AppUpdateChecker.isHomeHintDismissed("1.5.5", "1.5.5", t0, t0 + interval + 60_000L))
+    }
 }

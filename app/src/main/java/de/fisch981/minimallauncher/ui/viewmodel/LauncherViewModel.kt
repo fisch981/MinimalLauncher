@@ -412,10 +412,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             combine(
                 favoritesRepository.cachedUpdateReleaseJsonFlow,
                 favoritesRepository.updateLastCheckedMsFlow,
-                favoritesRepository.updateDismissedVersionFlow
-            ) { releaseJson, lastCheckedMs, dismissedVersion ->
-                Triple(releaseJson, lastCheckedMs, dismissedVersion)
-            }.collectLatest { (releaseJson, lastCheckedMs, dismissedVersion) ->
+                favoritesRepository.updateDismissedVersionFlow,
+                favoritesRepository.updateDismissedAtMsFlow
+            ) { releaseJson, lastCheckedMs, dismissedVersion, dismissedAtMs ->
+                listOf(releaseJson, lastCheckedMs, dismissedVersion, dismissedAtMs)
+            }.collectLatest { values ->
+                val releaseJson = values[0] as String?
+                val lastCheckedMs = values[1] as Long
+                val dismissedVersion = values[2] as String?
+                val dismissedAtMs = values[3] as Long
                 val appContext = getApplication<Application>()
                 val parsed = AppUpdateRelease.fromJson(releaseJson)
                 val validRelease = parsed?.takeIf {
@@ -431,12 +436,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 } else {
                     false
                 }
+                val dismissedOnHome = validRelease != null && AppUpdateChecker.isHomeHintDismissed(
+                    remoteVersion = validRelease.versionName,
+                    dismissedVersion = dismissedVersion,
+                    dismissedAtMs = dismissedAtMs,
+                    nowMs = System.currentTimeMillis()
+                )
                 _updateUiState.update { state ->
                     state.copy(
                         availableRelease = validRelease,
                         isApkDownloaded = isCached,
                         lastCheckedAtMs = lastCheckedMs,
-                        isDismissedOnHome = validRelease != null && dismissedVersion == validRelease.versionName
+                        isDismissedOnHome = dismissedOnHome
                     )
                 }
             }
@@ -1025,7 +1036,26 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun dismissUpdateHint() {
         val version = _updateUiState.value.availableRelease?.versionName ?: return
         viewModelScope.launch {
-            favoritesRepository.setUpdateDismissedVersion(version)
+            favoritesRepository.setUpdateDismissedVersion(version, System.currentTimeMillis())
+        }
+    }
+
+    fun refreshUpdateDismissalState() {
+        val currentState = _updateUiState.value
+        val release = currentState.availableRelease ?: return
+        if (!currentState.isDismissedOnHome) return
+        viewModelScope.launch {
+            val dismissedVersion = favoritesRepository.updateDismissedVersionFlow.first()
+            val dismissedAtMs = favoritesRepository.updateDismissedAtMsFlow.first()
+            val stillDismissed = AppUpdateChecker.isHomeHintDismissed(
+                remoteVersion = release.versionName,
+                dismissedVersion = dismissedVersion,
+                dismissedAtMs = dismissedAtMs,
+                nowMs = System.currentTimeMillis()
+            )
+            if (!stillDismissed) {
+                _updateUiState.update { it.copy(isDismissedOnHome = false) }
+            }
         }
     }
 
@@ -1108,7 +1138,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
         val notifyEnabled = favoritesRepository.updateNotificationsFlow.first()
         val lastNotified = favoritesRepository.updateNotifiedVersionFlow.first()
-        if (notifyEnabled && lastNotified != release.versionName) {
+        val lastNotifiedAtMs = favoritesRepository.updateNotifiedAtMsFlow.first()
+        val nowMs = System.currentTimeMillis()
+        if (notifyEnabled && AppUpdateChecker.shouldNotifyForVersion(
+                remoteVersion = release.versionName,
+                lastNotifiedVersion = lastNotified,
+                lastNotifiedAtMs = lastNotifiedAtMs,
+                nowMs = nowMs
+            )
+        ) {
             val isGerman = favoritesRepository.appLanguageFlow.first().isGerman(Locale.getDefault())
             val shown = AppUpdateNotifier.showUpdateAvailableNotification(
                 context = appContext,
@@ -1117,7 +1155,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 isGerman = isGerman
             )
             if (shown) {
-                favoritesRepository.setUpdateNotifiedVersion(release.versionName)
+                favoritesRepository.setUpdateNotifiedVersion(release.versionName, nowMs)
             }
         }
     }

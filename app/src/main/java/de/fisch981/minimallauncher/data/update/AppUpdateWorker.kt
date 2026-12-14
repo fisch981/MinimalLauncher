@@ -72,7 +72,15 @@ class AppUpdateWorker(
 
         val notifyEnabled = repo.updateNotificationsFlow.first()
         val lastNotified = repo.updateNotifiedVersionFlow.first()
-        if (notifyEnabled && lastNotified != release.versionName) {
+        val lastNotifiedAtMs = repo.updateNotifiedAtMsFlow.first()
+        val nowMs = System.currentTimeMillis()
+        if (notifyEnabled && AppUpdateChecker.shouldNotifyForVersion(
+                remoteVersion = release.versionName,
+                lastNotifiedVersion = lastNotified,
+                lastNotifiedAtMs = lastNotifiedAtMs,
+                nowMs = nowMs
+            )
+        ) {
             val language = repo.appLanguageFlow.first()
             val isGerman = language.isGerman(Locale.getDefault())
             val shown = AppUpdateNotifier.showUpdateAvailableNotification(
@@ -82,7 +90,7 @@ class AppUpdateWorker(
                 isGerman = isGerman
             )
             if (shown) {
-                repo.setUpdateNotifiedVersion(release.versionName)
+                repo.setUpdateNotifiedVersion(release.versionName, nowMs)
             }
         }
     }

@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
         viewModel.refreshMediaListener()
         viewModel.refreshNotifications()
         viewModel.refreshNotificationPermissionStatus()
+        viewModel.refreshUpdateDismissalState()
         viewModel.checkForUpdatesIfDue()
         viewModel.onReturnToLauncher(closeSettings = false)
     }

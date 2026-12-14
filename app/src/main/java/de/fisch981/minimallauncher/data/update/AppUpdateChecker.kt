@@ -16,6 +16,7 @@ object AppUpdateChecker {
     const val PREFERRED_APK_NAME = "MinimalLauncher-release.apk"
     const val AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
     const val FOREGROUND_ERROR_COOLDOWN_MS = 60L * 60L * 1000L
+    const val UPDATE_REMINDER_INTERVAL_MS = 72L * 60L * 60L * 1000L
     private const val UPDATES_SUBDIR = "updates"
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 15_000
@@ -49,6 +50,28 @@ object AppUpdateChecker {
     fun isRemoteNewer(currentVersion: String, remoteVersion: String): Boolean {
         val cmp = compareVersions(remoteVersion, currentVersion) ?: return false
         return cmp > 0
+    }
+
+    fun shouldNotifyForVersion(
+        remoteVersion: String,
+        lastNotifiedVersion: String?,
+        lastNotifiedAtMs: Long,
+        nowMs: Long
+    ): Boolean {
+        if (lastNotifiedVersion != remoteVersion) return true
+        if (lastNotifiedAtMs <= 0L) return true
+        return nowMs - lastNotifiedAtMs >= UPDATE_REMINDER_INTERVAL_MS
+    }
+
+    fun isHomeHintDismissed(
+        remoteVersion: String,
+        dismissedVersion: String?,
+        dismissedAtMs: Long,
+        nowMs: Long
+    ): Boolean {
+        if (dismissedVersion != remoteVersion) return false
+        if (dismissedAtMs <= 0L) return false
+        return nowMs - dismissedAtMs < UPDATE_REMINDER_INTERVAL_MS
     }
 
     fun isTrustedDownloadUrl(url: String): Boolean {

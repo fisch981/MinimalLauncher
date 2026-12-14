@@ -70,7 +70,9 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_UPDATE_ETAG = stringPreferencesKey("update_etag")
         private val KEY_UPDATE_LAST_CHECKED_MS = longPreferencesKey("update_last_checked_ms")
         private val KEY_UPDATE_DISMISSED_VERSION = stringPreferencesKey("update_dismissed_version")
+        private val KEY_UPDATE_DISMISSED_AT_MS = longPreferencesKey("update_dismissed_at_ms")
         private val KEY_UPDATE_NOTIFIED_VERSION = stringPreferencesKey("update_notified_version")
+        private val KEY_UPDATE_NOTIFIED_AT_MS = longPreferencesKey("update_notified_at_ms")
         private val KEY_CACHED_UPDATE_RELEASE = stringPreferencesKey("cached_update_release")
         private val KEY_UPDATE_NOTIF_PROMPTED = booleanPreferencesKey("update_notif_permission_prompted")
     }
@@ -99,8 +101,16 @@ class FavoritesRepository(private val context: Context) {
         prefs[KEY_UPDATE_DISMISSED_VERSION]
     }
 
+    val updateDismissedAtMsFlow: Flow<Long> = context.dataStore.data.map { prefs ->
+        prefs[KEY_UPDATE_DISMISSED_AT_MS] ?: 0L
+    }
+
     val updateNotifiedVersionFlow: Flow<String?> = context.dataStore.data.map { prefs ->
         prefs[KEY_UPDATE_NOTIFIED_VERSION]
+    }
+
+    val updateNotifiedAtMsFlow: Flow<Long> = context.dataStore.data.map { prefs ->
+        prefs[KEY_UPDATE_NOTIFIED_AT_MS] ?: 0L
     }
 
     val cachedUpdateReleaseJsonFlow: Flow<String?> = context.dataStore.data.map { prefs ->
@@ -658,22 +668,32 @@ class FavoritesRepository(private val context: Context) {
         }
     }
 
-    suspend fun setUpdateDismissedVersion(versionName: String?) {
+    suspend fun setUpdateDismissedVersion(
+        versionName: String?,
+        dismissedAtMs: Long = System.currentTimeMillis()
+    ) {
         context.dataStore.edit { prefs ->
             if (versionName.isNullOrBlank()) {
                 prefs.remove(KEY_UPDATE_DISMISSED_VERSION)
+                prefs.remove(KEY_UPDATE_DISMISSED_AT_MS)
             } else {
                 prefs[KEY_UPDATE_DISMISSED_VERSION] = versionName
+                prefs[KEY_UPDATE_DISMISSED_AT_MS] = dismissedAtMs
             }
         }
     }
 
-    suspend fun setUpdateNotifiedVersion(versionName: String?) {
+    suspend fun setUpdateNotifiedVersion(
+        versionName: String?,
+        notifiedAtMs: Long = System.currentTimeMillis()
+    ) {
         context.dataStore.edit { prefs ->
             if (versionName.isNullOrBlank()) {
                 prefs.remove(KEY_UPDATE_NOTIFIED_VERSION)
+                prefs.remove(KEY_UPDATE_NOTIFIED_AT_MS)
             } else {
                 prefs[KEY_UPDATE_NOTIFIED_VERSION] = versionName
+                prefs[KEY_UPDATE_NOTIFIED_AT_MS] = notifiedAtMs
             }
         }
     }
