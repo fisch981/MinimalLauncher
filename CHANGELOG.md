@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.6.0] - 2026-12-15
+
+### Deutsch
+- **Suchfeld unten über der Tastatur (Einhandbedienung):** Neue umschaltbare Option unter *Homescreen & Apps* (*„Suchfeld unten (Einhandbedienung)“*, standardmäßig aus). Ist sie aktiv, öffnet sich das Sucheingabefeld direkt oberhalb der Tastatur und listet die Suchergebnisse von unten nach oben, sodass der nächste Treffer unmittelbar am Daumen liegt.
+
+### English
+- **Bottom Search Bar Above Keyboard (One-Handed Use):** Added a new toggle under *Home Screen & Apps* (*"Bottom search bar (one-handed)"*, off by default). When enabled, the search input sits directly above the keyboard and results are listed from bottom to top within easy thumb reach.
+
+---
+
 ## [1.5.9] - 2026-12-14
 
 ### Deutsch

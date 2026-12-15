@@ -131,6 +131,7 @@ fun HomeScreen(
     val showRecentApps by viewModel.showRecentApps.collectAsState()
     val showAppIcons by viewModel.showAppIcons.collectAsState()
     val showBottomActions by viewModel.showBottomActions.collectAsState()
+    val bottomSearchBar by viewModel.bottomSearchBar.collectAsState()
     val showNotificationApps by viewModel.showNotificationApps.collectAsState()
     val showNotificationPreview by viewModel.showNotificationPreview.collectAsState()
     val showNotificationCount by viewModel.showNotificationCount.collectAsState()
@@ -995,7 +996,8 @@ fun HomeScreen(
                 appFontFamily = appFontFamily,
                 appFontSizeSp = appFontSizeSp,
                 appRowSpacingDp = appRowSpacingDp,
-                longPressDelayMs = appLongPressDelayMs
+                longPressDelayMs = appLongPressDelayMs,
+                bottomSearchBar = bottomSearchBar
             )
         }
 

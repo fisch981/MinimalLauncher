@@ -461,6 +461,7 @@ private fun HomeAppsSubScreen(
     val uiState by viewModel.launcherState.collectAsState()
     val showRecentApps by viewModel.showRecentApps.collectAsState()
     val showBottomActions by viewModel.showBottomActions.collectAsState()
+    val bottomSearchBar by viewModel.bottomSearchBar.collectAsState()
     val appLongPressDelayMs by viewModel.appLongPressDelayMs.collectAsState()
     val drawerAutoReturnSeconds by viewModel.drawerAutoReturnSeconds.collectAsState()
     val homeSwipeDownAction by viewModel.homeSwipeDownAction.collectAsState()
@@ -472,6 +473,7 @@ private fun HomeAppsSubScreen(
         showRecentApps = showRecentApps,
         hiddenCount = uiState.hiddenApps.size,
         showBottomActions = showBottomActions,
+        bottomSearchBar = bottomSearchBar,
         appLongPressDelayMs = appLongPressDelayMs,
         drawerAutoReturnSeconds = drawerAutoReturnSeconds,
         homeSwipeDownAction = homeSwipeDownAction,
@@ -482,6 +484,7 @@ private fun HomeAppsSubScreen(
         onToggleRecentApps = { viewModel.toggleShowRecentApps(it) },
         onHiddenAppsClick = { viewModel.setHiddenAppsOpen(true) },
         onToggleBottomActions = { viewModel.toggleShowBottomActions(it) },
+        onToggleBottomSearchBar = { viewModel.setBottomSearchBar(it) },
         onLongPressDelayChange = { viewModel.setAppLongPressDelayMs(it) },
         onDrawerAutoReturnChange = { viewModel.setDrawerAutoReturnSeconds(it) },
         onSwipeDownChange = { viewModel.setHomeSwipeDownAction(it) },
@@ -506,6 +509,8 @@ internal fun HomeAppsSubScreenContent(
     onToggleRecentApps: (Boolean) -> Unit = {},
     onHiddenAppsClick: () -> Unit = {},
     onToggleBottomActions: (Boolean) -> Unit = {},
+    bottomSearchBar: Boolean = false,
+    onToggleBottomSearchBar: (Boolean) -> Unit = {},
     onLongPressDelayChange: (Int) -> Unit = {},
     onDrawerAutoReturnChange: (Int) -> Unit = {},
     onSwipeDownChange: (HomeGestureAction) -> Unit = {},
@@ -545,6 +550,13 @@ internal fun HomeAppsSubScreenContent(
                 subtitle = strings.showBottomActionsSubtitle,
                 checked = showBottomActions,
                 onCheckedChange = onToggleBottomActions
+            )
+
+            SettingSwitchItem(
+                title = strings.bottomSearchBarTitle,
+                subtitle = strings.bottomSearchBarSubtitle,
+                checked = bottomSearchBar,
+                onCheckedChange = onToggleBottomSearchBar
             )
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))

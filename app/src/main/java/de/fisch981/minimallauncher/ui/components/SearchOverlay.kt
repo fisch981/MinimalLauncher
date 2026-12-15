@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -42,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.fisch981.minimallauncher.data.model.AppItem
+import de.fisch981.minimallauncher.ui.theme.BorderDark
 import de.fisch981.minimallauncher.ui.theme.DarkSurfaceVariant
 import de.fisch981.minimallauncher.ui.theme.GrayMedium
 import de.fisch981.minimallauncher.ui.theme.LocalAppStrings
@@ -64,6 +67,7 @@ fun SearchOverlay(
     appFontSizeSp: Int = 17,
     appRowSpacingDp: Int = 8,
     longPressDelayMs: Int = 500,
+    bottomSearchBar: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
@@ -114,79 +118,46 @@ fun SearchOverlay(
         }
     }
 
+    LaunchedEffect(query, bottomSearchBar) {
+        if (bottomSearchBar && (filteredApps.isNotEmpty() || isSettingsMatch)) {
+            searchListState.scrollToItem(0)
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(PureBlack)
-            .padding(top = 16.dp)
+            .imePadding()
+            .padding(top = if (bottomSearchBar) 8.dp else 16.dp)
     ) {
-        // Search Input Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = {
+        if (!bottomSearchBar) {
+            SearchInputBar(
+                query = query,
+                onQueryChange = { query = it },
+                placeholder = strings.searchAppsPlaceholder,
+                backContentDescription = strings.back,
+                clearContentDescription = strings.delete,
+                appFontFamily = appFontFamily,
+                focusRequester = focusRequester,
+                onBackClick = {
                     dismissKeyboardAndFocus()
                     onClose()
                 }
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = strings.back,
-                    tint = PureWhite
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                if (query.isEmpty()) {
-                    Text(
-                        text = strings.searchAppsPlaceholder,
-                        color = GrayMedium,
-                        fontSize = 18.sp,
-                        fontFamily = appFontFamily
-                    )
-                }
-                BasicTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        color = PureWhite,
-                        fontSize = 18.sp,
-                        fontFamily = appFontFamily
-                    ),
-                    cursorBrush = SolidColor(PureWhite),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                )
-            }
-
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { query = "" }) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = strings.delete,
-                        tint = GrayMedium
-                    )
-                }
-            }
+            )
         }
 
         // Search Results List
         LazyColumn(
             state = searchListState,
+            reverseLayout = bottomSearchBar,
             modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 8.dp)
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(
+                    top = if (bottomSearchBar) 0.dp else 8.dp,
+                    bottom = if (bottomSearchBar) 8.dp else 0.dp
+                )
         ) {
             if (isSettingsMatch) {
                 item(key = "launcher_settings_search_item") {
@@ -247,6 +218,90 @@ fun SearchOverlay(
                     fontSizeSp = appFontSizeSp,
                     verticalPaddingDp = appRowSpacingDp,
                     longPressDelayMs = longPressDelayMs
+                )
+            }
+        }
+
+        if (bottomSearchBar) {
+            HorizontalDivider(color = BorderDark)
+            SearchInputBar(
+                query = query,
+                onQueryChange = { query = it },
+                placeholder = strings.searchAppsPlaceholder,
+                backContentDescription = strings.back,
+                clearContentDescription = strings.delete,
+                appFontFamily = appFontFamily,
+                focusRequester = focusRequester,
+                onBackClick = {
+                    dismissKeyboardAndFocus()
+                    onClose()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchInputBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    backContentDescription: String,
+    clearContentDescription: String,
+    appFontFamily: FontFamily,
+    focusRequester: FocusRequester,
+    onBackClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onBackClick) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = backContentDescription,
+                tint = PureWhite
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            if (query.isEmpty()) {
+                Text(
+                    text = placeholder,
+                    color = GrayMedium,
+                    fontSize = 18.sp,
+                    fontFamily = appFontFamily
+                )
+            }
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = TextStyle(
+                    color = PureWhite,
+                    fontSize = 18.sp,
+                    fontFamily = appFontFamily
+                ),
+                cursorBrush = SolidColor(PureWhite),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
+            )
+        }
+
+        if (query.isNotEmpty()) {
+            IconButton(onClick = { onQueryChange("") }) {
+                Icon(
+                    imageVector = Icons.Default.Clear,
+                    contentDescription = clearContentDescription,
+                    tint = GrayMedium
                 )
             }
         }

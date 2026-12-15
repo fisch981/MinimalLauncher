@@ -46,6 +46,7 @@ class LauncherBackupCodecTest {
             showAppIcons = false,
             hideStatusBar = true,
             showBottomActions = false,
+            bottomSearchBar = true,
             showNotificationApps = false,
             showNotificationPreview = false,
             showNotificationCount = false,
@@ -106,6 +107,7 @@ class LauncherBackupCodecTest {
         assertFalse(decoded.showAppIcons)
         assertTrue(decoded.hideStatusBar)
         assertFalse(decoded.showBottomActions)
+        assertTrue(decoded.bottomSearchBar)
         assertFalse(decoded.showNotificationApps)
         assertFalse(decoded.showNotificationPreview)
         assertFalse(decoded.showNotificationCount)
@@ -137,6 +139,7 @@ class LauncherBackupCodecTest {
         assertTrue(decoded.smoothWaveScroll)
         assertTrue(decoded.smoothWaveShift)
         assertEquals(15, decoded.drawerAutoReturnSeconds)
+        assertFalse(decoded.bottomSearchBar)
     }
 
     @Test(expected = IllegalArgumentException::class)

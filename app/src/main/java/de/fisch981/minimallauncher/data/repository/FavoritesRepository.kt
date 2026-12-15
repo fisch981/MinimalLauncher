@@ -47,6 +47,7 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_SHOW_APP_ICONS = booleanPreferencesKey("show_app_icons")
         private val KEY_HIDE_STATUS_BAR = booleanPreferencesKey("hide_status_bar")
         private val KEY_SHOW_BOTTOM_ACTIONS = booleanPreferencesKey("show_bottom_actions")
+        private val KEY_BOTTOM_SEARCH_BAR = booleanPreferencesKey("bottom_search_bar")
         private val KEY_SHOW_NOTIFICATION_APPS = booleanPreferencesKey("show_notification_apps")
         private val KEY_SHOW_NOTIFICATION_PREVIEW = booleanPreferencesKey("show_notification_preview")
         private val KEY_SHOW_NOTIFICATION_COUNT = booleanPreferencesKey("show_notification_count")
@@ -182,6 +183,10 @@ class FavoritesRepository(private val context: Context) {
 
     val showBottomActionsFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[KEY_SHOW_BOTTOM_ACTIONS] ?: true
+    }
+
+    val bottomSearchBarFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_BOTTOM_SEARCH_BAR] ?: false
     }
 
     val showNotificationAppsFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
@@ -437,6 +442,12 @@ class FavoritesRepository(private val context: Context) {
     suspend fun setShowBottomActions(show: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[KEY_SHOW_BOTTOM_ACTIONS] = show
+        }
+    }
+
+    suspend fun setBottomSearchBar(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_BOTTOM_SEARCH_BAR] = enabled
         }
     }
 
@@ -796,6 +807,7 @@ class FavoritesRepository(private val context: Context) {
             showAppIcons = prefs[KEY_SHOW_APP_ICONS] ?: true,
             hideStatusBar = prefs[KEY_HIDE_STATUS_BAR] ?: false,
             showBottomActions = prefs[KEY_SHOW_BOTTOM_ACTIONS] ?: true,
+            bottomSearchBar = prefs[KEY_BOTTOM_SEARCH_BAR] ?: false,
             showNotificationApps = prefs[KEY_SHOW_NOTIFICATION_APPS] ?: true,
             showNotificationPreview = prefs[KEY_SHOW_NOTIFICATION_PREVIEW] ?: true,
             showNotificationCount = prefs[KEY_SHOW_NOTIFICATION_COUNT] ?: true,
@@ -858,6 +870,7 @@ class FavoritesRepository(private val context: Context) {
             prefs[KEY_SHOW_APP_ICONS] = data.showAppIcons
             prefs[KEY_HIDE_STATUS_BAR] = data.hideStatusBar
             prefs[KEY_SHOW_BOTTOM_ACTIONS] = data.showBottomActions
+            prefs[KEY_BOTTOM_SEARCH_BAR] = data.bottomSearchBar
             prefs[KEY_SHOW_NOTIFICATION_APPS] = data.showNotificationApps
             prefs[KEY_SHOW_NOTIFICATION_PREVIEW] = data.showNotificationPreview
             prefs[KEY_SHOW_NOTIFICATION_COUNT] = data.showNotificationCount

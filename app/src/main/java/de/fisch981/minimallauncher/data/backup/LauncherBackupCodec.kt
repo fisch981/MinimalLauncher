@@ -36,6 +36,7 @@ data class LauncherBackupData(
     val showAppIcons: Boolean = true,
     val hideStatusBar: Boolean = false,
     val showBottomActions: Boolean = true,
+    val bottomSearchBar: Boolean = false,
     val showNotificationApps: Boolean = true,
     val showNotificationPreview: Boolean = true,
     val showNotificationCount: Boolean = true,
@@ -92,6 +93,7 @@ object LauncherBackupCodec {
         appendBoolField(sb, "showAppIcons", data.showAppIcons, indent = 2, trailingComma = true)
         appendBoolField(sb, "hideStatusBar", data.hideStatusBar, indent = 2, trailingComma = true)
         appendBoolField(sb, "showBottomActions", data.showBottomActions, indent = 2, trailingComma = true)
+        appendBoolField(sb, "bottomSearchBar", data.bottomSearchBar, indent = 2, trailingComma = true)
         appendBoolField(sb, "showNotificationApps", data.showNotificationApps, indent = 2, trailingComma = true)
         appendBoolField(sb, "showNotificationPreview", data.showNotificationPreview, indent = 2, trailingComma = true)
         appendBoolField(sb, "showNotificationCount", data.showNotificationCount, indent = 2, trailingComma = true)
@@ -154,6 +156,7 @@ object LauncherBackupCodec {
             showAppIcons = (root["showAppIcons"] as? Boolean) ?: true,
             hideStatusBar = (root["hideStatusBar"] as? Boolean) ?: false,
             showBottomActions = (root["showBottomActions"] as? Boolean) ?: true,
+            bottomSearchBar = (root["bottomSearchBar"] as? Boolean) ?: false,
             showNotificationApps = (root["showNotificationApps"] as? Boolean) ?: true,
             showNotificationPreview = (root["showNotificationPreview"] as? Boolean) ?: true,
             showNotificationCount = (root["showNotificationCount"] as? Boolean) ?: true,
