@@ -168,7 +168,7 @@ class AppRepository(
             appList.add(item)
         }
 
-        appList.sortedBy { it.label.lowercase() }
+        appList.sortedWith(AppItem.ALPHABETICAL_COMPARATOR)
     }
 
     fun launchApp(app: AppItem, sourceBounds: Rect? = null) {

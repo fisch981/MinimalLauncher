@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import de.fisch981.minimallauncher.data.backup.LauncherBackupData
 import de.fisch981.minimallauncher.data.model.HomeGestureAction
 import de.fisch981.minimallauncher.data.model.ScrollerSide
+import de.fisch981.minimallauncher.data.model.SearchLimitPolicy
 import de.fisch981.minimallauncher.ui.theme.AppLanguage
 import de.fisch981.minimallauncher.ui.theme.LauncherFont
 import kotlinx.coroutines.flow.Flow
@@ -65,6 +66,11 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_SMOOTH_WAVE_SCROLL = booleanPreferencesKey("smooth_wave_scroll")
         private val KEY_SMOOTH_WAVE_SHIFT = booleanPreferencesKey("smooth_wave_shift")
         private val KEY_DRAWER_AUTO_RETURN_SECONDS = intPreferencesKey("drawer_auto_return_seconds")
+        private val KEY_DRAWER_AUTO_RETURN_FADE = booleanPreferencesKey("drawer_auto_return_fade")
+        private val KEY_SEARCH_LIMIT_ENABLED = booleanPreferencesKey("search_limit_enabled")
+        private val KEY_SEARCH_DAILY_LIMIT = intPreferencesKey("search_daily_limit")
+        private val KEY_SEARCH_LIMIT_LOCKED_UNTIL_MS = longPreferencesKey("search_limit_locked_until_ms")
+        private val KEY_SEARCH_QUERY_TIMESTAMPS = stringPreferencesKey("search_query_timestamps_ms")
         private val KEY_AUTO_UPDATE_CHECK = booleanPreferencesKey("auto_update_check")
         private val KEY_AUTO_DOWNLOAD_WIFI = booleanPreferencesKey("auto_download_wifi")
         private val KEY_UPDATE_NOTIFICATIONS = booleanPreferencesKey("update_notifications")
@@ -314,6 +320,66 @@ class FavoritesRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] = seconds.coerceIn(0, 120)
         }
+    }
+
+    val drawerAutoReturnFadeFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_DRAWER_AUTO_RETURN_FADE] ?: false
+    }
+
+    suspend fun setDrawerAutoReturnFade(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_DRAWER_AUTO_RETURN_FADE] = enabled
+        }
+    }
+
+    val searchLimitEnabledFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_SEARCH_LIMIT_ENABLED] ?: false
+    }
+
+    val searchDailyLimitFlow: Flow<Int> = context.dataStore.data.map { prefs ->
+        SearchLimitPolicy.clampLimit(prefs[KEY_SEARCH_DAILY_LIMIT] ?: SearchLimitPolicy.DEFAULT_LIMIT)
+    }
+
+    val searchLimitLockedUntilMsFlow: Flow<Long> = context.dataStore.data.map { prefs ->
+        prefs[KEY_SEARCH_LIMIT_LOCKED_UNTIL_MS] ?: 0L
+    }
+
+    val searchQueryTimestampsFlow: Flow<List<Long>> = context.dataStore.data.map { prefs ->
+        parseTimestamps(prefs[KEY_SEARCH_QUERY_TIMESTAMPS])
+    }
+
+    suspend fun setSearchLimitConfig(enabled: Boolean, limit: Int, lockedUntilMs: Long) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_SEARCH_LIMIT_ENABLED] = enabled
+            prefs[KEY_SEARCH_DAILY_LIMIT] = SearchLimitPolicy.clampLimit(limit)
+            prefs[KEY_SEARCH_LIMIT_LOCKED_UNTIL_MS] = lockedUntilMs.coerceAtLeast(0L)
+        }
+    }
+
+    suspend fun recordSearchTimestamp(nowMs: Long) {
+        context.dataStore.edit { prefs ->
+            val current = parseTimestamps(prefs[KEY_SEARCH_QUERY_TIMESTAMPS])
+            val pruned = SearchLimitPolicy.pruneTimestamps(current, nowMs) + nowMs
+            prefs[KEY_SEARCH_QUERY_TIMESTAMPS] = pruned.joinToString(",")
+        }
+    }
+
+    suspend fun pruneSearchTimestamps(nowMs: Long) {
+        context.dataStore.edit { prefs ->
+            val current = parseTimestamps(prefs[KEY_SEARCH_QUERY_TIMESTAMPS])
+            val pruned = SearchLimitPolicy.pruneTimestamps(current, nowMs)
+            if (pruned.isEmpty()) {
+                prefs.remove(KEY_SEARCH_QUERY_TIMESTAMPS)
+            } else {
+                prefs[KEY_SEARCH_QUERY_TIMESTAMPS] = pruned.joinToString(",")
+            }
+        }
+    }
+
+    private fun parseTimestamps(raw: String?): List<Long> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return raw.split(',')
+            .mapNotNull { it.trim().toLongOrNull() }
     }
 
     val appLaunchCountsFlow: Flow<Map<String, Int>> = context.dataStore.data.map { prefs ->
@@ -794,6 +860,9 @@ class FavoritesRepository(private val context: Context) {
             smoothWaveScroll = prefs[KEY_SMOOTH_WAVE_SCROLL] ?: true,
             smoothWaveShift = prefs[KEY_SMOOTH_WAVE_SHIFT] ?: true,
             drawerAutoReturnSeconds = (prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] ?: 15).coerceIn(0, 120),
+            drawerAutoReturnFade = prefs[KEY_DRAWER_AUTO_RETURN_FADE] ?: false,
+            searchLimitEnabled = prefs[KEY_SEARCH_LIMIT_ENABLED] ?: false,
+            searchDailyLimit = SearchLimitPolicy.clampLimit(prefs[KEY_SEARCH_DAILY_LIMIT] ?: SearchLimitPolicy.DEFAULT_LIMIT),
             autoUpdateCheck = prefs[KEY_AUTO_UPDATE_CHECK] ?: true,
             autoDownloadOnWifi = prefs[KEY_AUTO_DOWNLOAD_WIFI] ?: true,
             updateNotifications = prefs[KEY_UPDATE_NOTIFICATIONS] ?: true,
@@ -857,6 +926,22 @@ class FavoritesRepository(private val context: Context) {
             prefs[KEY_SMOOTH_WAVE_SCROLL] = data.smoothWaveScroll
             prefs[KEY_SMOOTH_WAVE_SHIFT] = data.smoothWaveShift
             prefs[KEY_DRAWER_AUTO_RETURN_SECONDS] = data.drawerAutoReturnSeconds.coerceIn(0, 120)
+            prefs[KEY_DRAWER_AUTO_RETURN_FADE] = data.drawerAutoReturnFade
+            val nowMs = System.currentTimeMillis()
+            val localEnabled = prefs[KEY_SEARCH_LIMIT_ENABLED] ?: false
+            val localLimit = SearchLimitPolicy.clampLimit(prefs[KEY_SEARCH_DAILY_LIMIT] ?: SearchLimitPolicy.DEFAULT_LIMIT)
+            val localLockedUntil = prefs[KEY_SEARCH_LIMIT_LOCKED_UNTIL_MS] ?: 0L
+            if (!SearchLimitPolicy.isRelaxLocked(localEnabled, localLockedUntil, nowMs)) {
+                prefs[KEY_SEARCH_LIMIT_ENABLED] = data.searchLimitEnabled
+                prefs[KEY_SEARCH_DAILY_LIMIT] = SearchLimitPolicy.clampLimit(data.searchDailyLimit)
+                if (data.searchLimitEnabled) {
+                    prefs[KEY_SEARCH_LIMIT_LOCKED_UNTIL_MS] = SearchLimitPolicy.nextLockAfterToggle(true, nowMs)
+                } else {
+                    prefs[KEY_SEARCH_LIMIT_LOCKED_UNTIL_MS] = 0L
+                }
+            } else if (data.searchLimitEnabled && SearchLimitPolicy.clampLimit(data.searchDailyLimit) < localLimit) {
+                prefs[KEY_SEARCH_DAILY_LIMIT] = SearchLimitPolicy.clampLimit(data.searchDailyLimit)
+            }
             prefs[KEY_AUTO_UPDATE_CHECK] = data.autoUpdateCheck
             prefs[KEY_AUTO_DOWNLOAD_WIFI] = data.autoDownloadOnWifi
             prefs[KEY_UPDATE_NOTIFICATIONS] = data.updateNotifications

@@ -149,6 +149,10 @@ fun HomeScreen(
     val smoothWaveScroll by viewModel.smoothWaveScroll.collectAsState()
     val smoothWaveShift by viewModel.smoothWaveShift.collectAsState()
     val drawerAutoReturnSeconds by viewModel.drawerAutoReturnSeconds.collectAsState()
+    val drawerAutoReturnFade by viewModel.drawerAutoReturnFade.collectAsState()
+    val searchLimitEnabled by viewModel.searchLimitEnabled.collectAsState()
+    val searchDailyLimit by viewModel.searchDailyLimit.collectAsState()
+    val searchQueryTimestamps by viewModel.searchQueryTimestamps.collectAsState()
 
     val appFontFamily = remember(appFont) { appFont.toFontFamily() }
     val clockDateFontFamily = remember(clockDateFont) { clockDateFont.toFontFamily() }
@@ -171,6 +175,7 @@ fun HomeScreen(
     var isLeftWaveTouching by remember { mutableStateOf(false) }
     var isRightWaveTouching by remember { mutableStateOf(false) }
     var drawerInteractionTick by remember { mutableIntStateOf(0) }
+    var autoReturnFadeAlpha by remember { mutableFloatStateOf(1f) }
     var waveClearanceOffsetDp by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(hasLeftWave, isLeftWaveTouching, smoothWaveShift) {
         val targetDp = if (hasLeftWave && isLeftWaveTouching) 76f else 0f
@@ -254,6 +259,7 @@ fun HomeScreen(
     LaunchedEffect(
         isAutoReturnTargetActive,
         drawerAutoReturnSeconds,
+        drawerAutoReturnFade,
         hasBlockingOverlay,
         isAnyWaveTouching,
         drawerListState.isScrollInProgress,
@@ -266,13 +272,58 @@ fun HomeScreen(
             !drawerListState.isScrollInProgress
         ) {
             delay(drawerAutoReturnSeconds * 1000L)
-            drawerScrollJob?.cancel()
-            drawerScrollJob = null
-            pendingDrawerScroll = null
-            if (isSearchOpen) {
-                viewModel.setSearchOpen(false)
+            if (drawerAutoReturnFade) {
+                try {
+                    val fadeOutDurationMs = 450L
+                    val fadeOutStartMs = SystemClock.uptimeMillis()
+                    while (true) {
+                        val rawT = ((SystemClock.uptimeMillis() - fadeOutStartMs).toFloat() / fadeOutDurationMs)
+                            .coerceIn(0f, 1f)
+                        val eased = if (rawT < 0.5f) {
+                            4f * rawT * rawT * rawT
+                        } else {
+                            val inv = -2f * rawT + 2f
+                            1f - (inv * inv * inv) / 2f
+                        }
+                        autoReturnFadeAlpha = 1f - eased
+                        if (rawT >= 1f) break
+                        withFrameNanos { }
+                    }
+                    drawerScrollJob?.cancel()
+                    drawerScrollJob = null
+                    pendingDrawerScroll = null
+                    if (isSearchOpen) {
+                        viewModel.setSearchOpen(false)
+                    }
+                    isAppDrawerMode = false
+
+                    val fadeInDurationMs = 450L
+                    val fadeInStartMs = SystemClock.uptimeMillis()
+                    while (true) {
+                        val rawT = ((SystemClock.uptimeMillis() - fadeInStartMs).toFloat() / fadeInDurationMs)
+                            .coerceIn(0f, 1f)
+                        val eased = if (rawT < 0.5f) {
+                            4f * rawT * rawT * rawT
+                        } else {
+                            val inv = -2f * rawT + 2f
+                            1f - (inv * inv * inv) / 2f
+                        }
+                        autoReturnFadeAlpha = eased
+                        if (rawT >= 1f) break
+                        withFrameNanos { }
+                    }
+                } finally {
+                    autoReturnFadeAlpha = 1f
+                }
+            } else {
+                drawerScrollJob?.cancel()
+                drawerScrollJob = null
+                pendingDrawerScroll = null
+                if (isSearchOpen) {
+                    viewModel.setSearchOpen(false)
+                }
+                isAppDrawerMode = false
             }
-            isAppDrawerMode = false
         }
     }
 
@@ -453,6 +504,11 @@ fun HomeScreen(
             .onSizeChanged { drawerViewportHeightPx = it.height }
             .background(PureBlack)
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = autoReturnFadeAlpha }
+        ) {
         // Main Content Area (Favorites Home OR App Drawer A-Z)
         if (!isAppDrawerMode) {
             // ==========================================
@@ -997,8 +1053,13 @@ fun HomeScreen(
                 appFontSizeSp = appFontSizeSp,
                 appRowSpacingDp = appRowSpacingDp,
                 longPressDelayMs = appLongPressDelayMs,
-                bottomSearchBar = bottomSearchBar
+                bottomSearchBar = bottomSearchBar,
+                searchLimitEnabled = searchLimitEnabled,
+                searchDailyLimit = searchDailyLimit,
+                searchQueryTimestamps = searchQueryTimestamps,
+                onSearchConsumed = { viewModel.recordSearchUsage() }
             )
+        }
         }
 
         // App Popup Sheet

@@ -116,6 +116,17 @@ data class AppStrings(
     val appLongPressDelaySubtitle: String,
     val drawerAutoReturnTitle: String,
     val drawerAutoReturnSubtitle: String,
+    val drawerAutoReturnFadeTitle: String,
+    val drawerAutoReturnFadeSubtitle: String,
+    val searchLimitTitle: String,
+    val searchLimitSubtitle: String,
+    val searchLimitLockedSubtitle: (String) -> String,
+    val searchLimitMaxLabel: String,
+    val searchLimitUsageLabel: (Int, Int) -> String,
+    val searchLimitReachedTitle: String,
+    val searchLimitReachedSubtitle: (Int, Int) -> String,
+    val searchLimitNextAvailable: (String) -> String,
+    val formatDurationShort: (Long) -> String,
     val offLabel: String,
     val sectionHomeGestures: String,
     val gestureSwipeDownTitle: String,
@@ -382,6 +393,28 @@ val GermanStrings = AppStrings(
     appLongPressDelaySubtitle = "Wie lange ein App-Eintrag gedrückt gehalten werden muss, um das Menü zu öffnen",
     drawerAutoReturnTitle = "Automatisch zu Favoriten zurück",
     drawerAutoReturnSubtitle = "Wechselt aus App-Liste & Suche nach Inaktivität automatisch zurück (0 = Aus)",
+    drawerAutoReturnFadeTitle = "Sanfter Übergang beim Zurückkehren",
+    drawerAutoReturnFadeSubtitle = "Blendet App-Liste und Suche langsam zur Hauptanzeige über",
+    searchLimitTitle = "Suchanfragen pro 24 Std. begrenzen",
+    searchLimitSubtitle = "Begrenzt die Anzahl der Suchanfragen; Erhöhen oder Deaktivieren erst nach 24 Std. möglich",
+    searchLimitLockedSubtitle = { remaining -> "Erhöhen & Deaktivieren erst wieder in $remaining möglich" },
+    searchLimitMaxLabel = "Max. Suchanfragen (24 Std.)",
+    searchLimitUsageLabel = { used, limit -> "Genutzt in den letzten 24 Std.: $used / $limit" },
+    searchLimitReachedTitle = "Suchlimit erreicht",
+    searchLimitReachedSubtitle = { used, limit -> "$used von $limit Suchanfragen in den letzten 24 Std. verbraucht" },
+    searchLimitNextAvailable = { remaining -> "Nächste Suche verfügbar in $remaining" },
+    formatDurationShort = { ms ->
+        val totalMinutes = ((ms + 59_999L) / 60_000L).coerceAtLeast(0L)
+        val hours = totalMinutes / 60L
+        val minutes = totalMinutes % 60L
+        when {
+            ms <= 0L -> "< 1 Min."
+            hours > 0L && minutes > 0L -> "${hours} Std. ${minutes} Min."
+            hours > 0L -> "${hours} Std."
+            minutes > 0L -> "${minutes} Min."
+            else -> "< 1 Min."
+        }
+    },
     offLabel = "Aus",
     sectionHomeGestures = "Homescreen-Gesten",
     gestureSwipeDownTitle = "Nach unten wischen",
@@ -622,6 +655,28 @@ val EnglishStrings = AppStrings(
     appLongPressDelaySubtitle = "How long to press and hold an app entry to open its properties dialog",
     drawerAutoReturnTitle = "Auto-return to Favorites",
     drawerAutoReturnSubtitle = "Returns from the app list & search to Favorites after inactivity (0 = Off)",
+    drawerAutoReturnFadeTitle = "Smooth fade on auto-return",
+    drawerAutoReturnFadeSubtitle = "Gently fades app list and search back to the home screen",
+    searchLimitTitle = "Limit searches per 24 hours",
+    searchLimitSubtitle = "Limits search queries; increasing or disabling is locked for 24 hours",
+    searchLimitLockedSubtitle = { remaining -> "Increasing & disabling available again in $remaining" },
+    searchLimitMaxLabel = "Max searches (24h)",
+    searchLimitUsageLabel = { used, limit -> "Used in the last 24h: $used / $limit" },
+    searchLimitReachedTitle = "Search limit reached",
+    searchLimitReachedSubtitle = { used, limit -> "$used of $limit searches used in the last 24 hours" },
+    searchLimitNextAvailable = { remaining -> "Next search available in $remaining" },
+    formatDurationShort = { ms ->
+        val totalMinutes = ((ms + 59_999L) / 60_000L).coerceAtLeast(0L)
+        val hours = totalMinutes / 60L
+        val minutes = totalMinutes % 60L
+        when {
+            ms <= 0L -> "< 1m"
+            hours > 0L && minutes > 0L -> "${hours}h ${minutes}m"
+            hours > 0L -> "${hours}h"
+            minutes > 0L -> "${minutes}m"
+            else -> "< 1m"
+        }
+    },
     offLabel = "Off",
     sectionHomeGestures = "Home Screen Gestures",
     gestureSwipeDownTitle = "Swipe down",

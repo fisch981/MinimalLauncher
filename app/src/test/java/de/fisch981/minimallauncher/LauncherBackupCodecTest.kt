@@ -33,6 +33,9 @@ class LauncherBackupCodecTest {
             smoothWaveScroll = false,
             smoothWaveShift = false,
             drawerAutoReturnSeconds = 45,
+            drawerAutoReturnFade = true,
+            searchLimitEnabled = true,
+            searchDailyLimit = 12,
             autoUpdateCheck = false,
             autoDownloadOnWifi = false,
             updateNotifications = false,
@@ -139,6 +142,9 @@ class LauncherBackupCodecTest {
         assertTrue(decoded.smoothWaveScroll)
         assertTrue(decoded.smoothWaveShift)
         assertEquals(15, decoded.drawerAutoReturnSeconds)
+        assertFalse(decoded.drawerAutoReturnFade)
+        assertFalse(decoded.searchLimitEnabled)
+        assertEquals(10, decoded.searchDailyLimit)
         assertFalse(decoded.bottomSearchBar)
     }
 

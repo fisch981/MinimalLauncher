@@ -37,7 +37,7 @@ class StartupCache(private val context: Context) {
             }
             if (favorites.isEmpty()) return LauncherUiState()
 
-            val sortedFavorites = favorites.sortedBy { it.label.lowercase() }
+            val sortedFavorites = favorites.sortedWith(AppItem.ALPHABETICAL_COMPARATOR)
             val lettersRaw = prefs.getString(KEY_AVAILABLE_LETTERS, "") ?: ""
             val letters = lettersRaw.toSet()
 

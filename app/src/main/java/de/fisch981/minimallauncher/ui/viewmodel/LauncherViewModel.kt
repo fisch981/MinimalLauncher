@@ -15,6 +15,7 @@ import de.fisch981.minimallauncher.data.model.AppNotificationItem
 import de.fisch981.minimallauncher.data.model.HomeGestureAction
 import de.fisch981.minimallauncher.data.model.MediaState
 import de.fisch981.minimallauncher.data.model.ScrollerSide
+import de.fisch981.minimallauncher.data.model.SearchLimitPolicy
 import de.fisch981.minimallauncher.data.model.ShortcutItem
 import de.fisch981.minimallauncher.data.nova.ImportedIconStore
 import de.fisch981.minimallauncher.data.nova.NovaBackupImporter
@@ -193,6 +194,21 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val drawerAutoReturnSeconds: StateFlow<Int> = favoritesRepository.drawerAutoReturnSecondsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, 15)
 
+    val drawerAutoReturnFade: StateFlow<Boolean> = favoritesRepository.drawerAutoReturnFadeFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val searchLimitEnabled: StateFlow<Boolean> = favoritesRepository.searchLimitEnabledFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val searchDailyLimit: StateFlow<Int> = favoritesRepository.searchDailyLimitFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SearchLimitPolicy.DEFAULT_LIMIT)
+
+    val searchLimitLockedUntilMs: StateFlow<Long> = favoritesRepository.searchLimitLockedUntilMsFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0L)
+
+    val searchQueryTimestamps: StateFlow<List<Long>> = favoritesRepository.searchQueryTimestampsFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val autoUpdateCheck: StateFlow<Boolean> = favoritesRepository.autoUpdateCheckFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
@@ -301,7 +317,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             }
         }
             .distinctBy { it.key }
-            .sortedBy { it.label.lowercase() }
+            .sortedWith(AppItem.ALPHABETICAL_COMPARATOR)
 
         val favoriteApps = matchedFavorites
 
@@ -336,7 +352,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 .thenBy { it.app.label.lowercase() }
         ).take(10)
 
-        val alphabeticalApps = finalProcessedApps.sortedBy { it.label.lowercase() }
+        val alphabeticalApps = finalProcessedApps.sortedWith(AppItem.ALPHABETICAL_COMPARATOR)
         val availableLetters = if (allApps === initialCachedState.favoriteApps && initialCachedState.availableLetters.isNotEmpty()) {
             initialCachedState.availableLetters
         } else {
@@ -357,7 +373,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             hiddenApps = allApps
                 .filter { isHiddenApp(it) }
                 .mapNotNull { renamedByKey[it.key]?.copy(isHidden = true) }
-                .sortedBy { it.label.lowercase() }
+                .sortedWith(AppItem.ALPHABETICAL_COMPARATOR)
         )
     }.stateIn(
         viewModelScope,
@@ -980,6 +996,68 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun setDrawerAutoReturnSeconds(seconds: Int) {
         viewModelScope.launch {
             favoritesRepository.setDrawerAutoReturnSeconds(seconds)
+        }
+    }
+
+    fun setDrawerAutoReturnFade(enabled: Boolean) {
+        viewModelScope.launch {
+            favoritesRepository.setDrawerAutoReturnFade(enabled)
+        }
+    }
+
+    fun setSearchLimitEnabled(enabled: Boolean): Boolean {
+        val nowMs = System.currentTimeMillis()
+        val currentlyEnabled = searchLimitEnabled.value
+        val lockedUntil = searchLimitLockedUntilMs.value
+        if (!enabled && !SearchLimitPolicy.canDisable(currentlyEnabled, lockedUntil, nowMs)) {
+            return false
+        }
+        val newLock = SearchLimitPolicy.nextLockAfterToggle(enabled, nowMs)
+        viewModelScope.launch {
+            favoritesRepository.setSearchLimitConfig(
+                enabled = enabled,
+                limit = searchDailyLimit.value,
+                lockedUntilMs = newLock
+            )
+        }
+        return true
+    }
+
+    fun setSearchDailyLimit(newLimit: Int): Boolean {
+        val nowMs = System.currentTimeMillis()
+        val clamped = SearchLimitPolicy.clampLimit(newLimit)
+        val enabled = searchLimitEnabled.value
+        val currentLimit = searchDailyLimit.value
+        val lockedUntil = searchLimitLockedUntilMs.value
+        if (!SearchLimitPolicy.canChangeLimit(enabled, currentLimit, clamped, lockedUntil, nowMs)) {
+            return false
+        }
+        val nextLock = SearchLimitPolicy.nextLockAfterLimitChange(
+            enabled = enabled,
+            currentLimit = currentLimit,
+            newLimit = clamped,
+            currentLockedUntilMs = lockedUntil,
+            nowMs = nowMs
+        )
+        viewModelScope.launch {
+            favoritesRepository.setSearchLimitConfig(
+                enabled = enabled,
+                limit = clamped,
+                lockedUntilMs = nextLock
+            )
+        }
+        return true
+    }
+
+    fun recordSearchUsage() {
+        viewModelScope.launch {
+            favoritesRepository.recordSearchTimestamp(System.currentTimeMillis())
+        }
+    }
+
+    fun pruneExpiredSearchTimestamps() {
+        viewModelScope.launch {
+            favoritesRepository.pruneSearchTimestamps(System.currentTimeMillis())
         }
     }
 

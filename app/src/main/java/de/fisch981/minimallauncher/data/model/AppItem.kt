@@ -2,6 +2,7 @@ package de.fisch981.minimallauncher.data.model
 
 import android.graphics.Bitmap
 import android.os.UserHandle
+import java.text.Normalizer
 
 data class AppItem(
     val packageName: String,
@@ -14,8 +15,30 @@ data class AppItem(
     val originalLabel: String = label
 ) {
     val key: String get() = "$packageName/$activityName#${userHandle.hashCode()}"
-    val initialChar: Char get() {
-        val first = label.trim().firstOrNull()?.uppercaseChar() ?: '#'
-        return if (first in 'A'..'Z') first else '#'
+
+    val sortKey: String
+        get() = normalizeSortKey(label)
+
+    val initialChar: Char
+        get() {
+            val first = sortKey.firstOrNull()?.uppercaseChar() ?: '#'
+            return if (first in 'A'..'Z') first else '#'
+        }
+
+    companion object {
+        private val DIACRITICS_REGEX = Regex("\\p{Mn}+")
+
+        fun normalizeSortKey(raw: String): String {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return ""
+            val decomposed = Normalizer.normalize(trimmed, Normalizer.Form.NFD)
+            val stripped = DIACRITICS_REGEX.replace(decomposed, "")
+            return stripped.replace("ß", "ss").replace("ẞ", "ss").lowercase()
+        }
+
+        val ALPHABETICAL_COMPARATOR: Comparator<AppItem> =
+            compareBy<AppItem> { if (it.initialChar == '#') 1 else 0 }
+                .thenBy { it.sortKey }
+                .thenBy { it.label.lowercase() }
     }
 }

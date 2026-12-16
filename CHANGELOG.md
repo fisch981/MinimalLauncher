@@ -6,6 +6,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.7.0] - 2026-12-16
+
+### Deutsch
+- **Sanftes Überblenden bei automatischer Rückkehr:** Neue umschaltbare Option unter *Homescreen & Apps* (*„Sanfter Übergang beim Zurückkehren“*). Ist sie aktiv, blenden App-Liste und Suche nach Ablauf der Inaktivitätszeit langsam und flüssig zur Hauptanzeige über.
+- **24-Stunden-Suchlimit (Digital Wellbeing):** Unter *Homescreen & Apps* lässt sich die Anzahl der Suchanfragen pro 24 Stunden begrenzen (Standard: 10). Das Limit kann jederzeit gesenkt werden; ein Erhöhen oder komplettes Deaktivieren ist frühestens nach 24 Stunden wieder möglich.
+- **Umlaut-Sortierung in der App-Liste:** Apps mit `Ä`, `Ö`, `Ü` (sowie akzentuierte Zeichen) werden nun alphabetisch unter ihren Basisbuchstaben `A`, `O`, `U` einsortiert statt am Ende unter `#`.
+
+### English
+- **Smooth Fade on Auto-Return:** Added an optional toggle under *Home Screen & Apps* (*"Smooth fade on auto-return"*) that gently fades the app list and search back to the home screen after inactivity.
+- **24-Hour Search Query Limit:** Added an option under *Home Screen & Apps* to limit searches per rolling 24-hour window (default: 10). Decreasing the limit is always allowed, while increasing or disabling it is locked for 24 hours.
+- **Umlaut Sorting in App List:** Apps starting with `Ä`, `Ö`, `Ü` (and accented characters) are now sorted under `A`, `O`, `U` instead of `#`.
+
+---
+
 ## [1.6.0] - 2026-12-15
 
 ### Deutsch

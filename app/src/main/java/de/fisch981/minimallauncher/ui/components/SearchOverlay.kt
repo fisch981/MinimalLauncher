@@ -2,12 +2,14 @@ package de.fisch981.minimallauncher.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.fisch981.minimallauncher.data.model.AppItem
+import de.fisch981.minimallauncher.data.model.SearchLimitPolicy
 import de.fisch981.minimallauncher.ui.theme.BorderDark
 import de.fisch981.minimallauncher.ui.theme.DarkSurfaceVariant
 import de.fisch981.minimallauncher.ui.theme.GrayMedium
@@ -68,6 +71,10 @@ fun SearchOverlay(
     appRowSpacingDp: Int = 8,
     longPressDelayMs: Int = 500,
     bottomSearchBar: Boolean = false,
+    searchLimitEnabled: Boolean = false,
+    searchDailyLimit: Int = SearchLimitPolicy.DEFAULT_LIMIT,
+    searchQueryTimestamps: List<Long> = emptyList(),
+    onSearchConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
@@ -78,17 +85,49 @@ fun SearchOverlay(
     val coroutineScope = rememberCoroutineScope()
     val searchListState = rememberLazyListState()
 
+    val openedAtMs = remember { System.currentTimeMillis() }
+    val isSearchBlocked = remember(openedAtMs, searchLimitEnabled, searchDailyLimit, searchQueryTimestamps) {
+        SearchLimitPolicy.isSearchBlocked(
+            enabled = searchLimitEnabled,
+            limit = searchDailyLimit,
+            timestampsMs = searchQueryTimestamps,
+            nowMs = openedAtMs
+        )
+    }
+    val usedSearchesCount = remember(openedAtMs, searchQueryTimestamps) {
+        SearchLimitPolicy.usedCount(searchQueryTimestamps, openedAtMs)
+    }
+    val nextSearchWaitMs = remember(openedAtMs, searchLimitEnabled, searchDailyLimit, searchQueryTimestamps) {
+        SearchLimitPolicy.nextSearchAvailableInMs(
+            enabled = searchLimitEnabled,
+            limit = searchDailyLimit,
+            timestampsMs = searchQueryTimestamps,
+            nowMs = openedAtMs
+        )
+    }
+    var hasConsumedInThisSession by remember { mutableStateOf(false) }
+
     fun dismissKeyboardAndFocus() {
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
     }
 
-    LaunchedEffect(Unit) {
-        runCatching { focusRequester.requestFocus() }
+    LaunchedEffect(isSearchBlocked) {
+        if (!isSearchBlocked) {
+            runCatching { focusRequester.requestFocus() }
+        }
     }
 
     LaunchedEffect(query) {
         onUserActivity()
+        if (!isSearchBlocked &&
+            searchLimitEnabled &&
+            !hasConsumedInThisSession &&
+            query.isNotEmpty()
+        ) {
+            hasConsumedInThisSession = true
+            onSearchConsumed()
+        }
     }
 
     LaunchedEffect(searchListState.isScrollInProgress) {
@@ -113,7 +152,7 @@ fun SearchOverlay(
                 .distinctBy { it.key }
                 .sortedWith(
                     compareBy<AppItem> { it.isHidden }
-                        .thenBy { it.label.lowercase() }
+                        .then(AppItem.ALPHABETICAL_COMPARATOR)
                 )
         }
     }
@@ -131,6 +170,74 @@ fun SearchOverlay(
             .imePadding()
             .padding(top = if (bottomSearchBar) 8.dp else 16.dp)
     ) {
+        if (isSearchBlocked) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = if (bottomSearchBar) Arrangement.Bottom else Arrangement.Top
+            ) {
+                if (!bottomSearchBar) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = onClose) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = strings.back,
+                                tint = PureWhite
+                            )
+                        }
+                    }
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 32.dp)
+                ) {
+                    Text(
+                        text = strings.searchLimitReachedTitle,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = appFontFamily,
+                        color = PureWhite
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = strings.searchLimitReachedSubtitle(usedSearchesCount, searchDailyLimit),
+                        fontSize = 14.sp,
+                        fontFamily = appFontFamily,
+                        color = GrayMedium
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = strings.searchLimitNextAvailable(strings.formatDurationShort(nextSearchWaitMs)),
+                        fontSize = 14.sp,
+                        fontFamily = appFontFamily,
+                        color = PureWhite
+                    )
+                }
+                if (bottomSearchBar) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = onClose) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = strings.back,
+                                tint = PureWhite
+                            )
+                        }
+                    }
+                }
+            }
+            return@Column
+        }
+
         if (!bottomSearchBar) {
             SearchInputBar(
                 query = query,

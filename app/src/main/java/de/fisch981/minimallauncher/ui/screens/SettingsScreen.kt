@@ -78,6 +78,7 @@ import de.fisch981.minimallauncher.BuildConfig
 import de.fisch981.minimallauncher.data.model.AppItem
 import de.fisch981.minimallauncher.data.model.HomeGestureAction
 import de.fisch981.minimallauncher.data.model.ScrollerSide
+import de.fisch981.minimallauncher.data.model.SearchLimitPolicy
 import de.fisch981.minimallauncher.data.repository.LauncherUtils
 import de.fisch981.minimallauncher.data.service.LauncherNotificationService
 import de.fisch981.minimallauncher.data.update.AppUpdateUiState
@@ -458,15 +459,30 @@ private fun HomeAppsSubScreen(
     viewModel: LauncherViewModel,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    val strings = LocalAppStrings.current
     val uiState by viewModel.launcherState.collectAsState()
     val showRecentApps by viewModel.showRecentApps.collectAsState()
     val showBottomActions by viewModel.showBottomActions.collectAsState()
     val bottomSearchBar by viewModel.bottomSearchBar.collectAsState()
     val appLongPressDelayMs by viewModel.appLongPressDelayMs.collectAsState()
     val drawerAutoReturnSeconds by viewModel.drawerAutoReturnSeconds.collectAsState()
+    val drawerAutoReturnFade by viewModel.drawerAutoReturnFade.collectAsState()
+    val searchLimitEnabled by viewModel.searchLimitEnabled.collectAsState()
+    val searchDailyLimit by viewModel.searchDailyLimit.collectAsState()
+    val searchLimitLockedUntilMs by viewModel.searchLimitLockedUntilMs.collectAsState()
+    val searchQueryTimestamps by viewModel.searchQueryTimestamps.collectAsState()
     val homeSwipeDownAction by viewModel.homeSwipeDownAction.collectAsState()
     val homeSwipeUpAction by viewModel.homeSwipeUpAction.collectAsState()
     val homeDoubleTapAction by viewModel.homeDoubleTapAction.collectAsState()
+
+    val nowMs = System.currentTimeMillis()
+    val searchLimitUsedCount = SearchLimitPolicy.usedCount(searchQueryTimestamps, nowMs)
+    val searchLimitLockRemainingMs = SearchLimitPolicy.lockRemainingMs(
+        enabled = searchLimitEnabled,
+        lockedUntilMs = searchLimitLockedUntilMs,
+        nowMs = nowMs
+    )
 
     HomeAppsSubScreenContent(
         favoriteCount = uiState.favoriteApps.size,
@@ -476,6 +492,11 @@ private fun HomeAppsSubScreen(
         bottomSearchBar = bottomSearchBar,
         appLongPressDelayMs = appLongPressDelayMs,
         drawerAutoReturnSeconds = drawerAutoReturnSeconds,
+        drawerAutoReturnFade = drawerAutoReturnFade,
+        searchLimitEnabled = searchLimitEnabled,
+        searchDailyLimit = searchDailyLimit,
+        searchLimitUsedCount = searchLimitUsedCount,
+        searchLimitLockRemainingMs = searchLimitLockRemainingMs,
         homeSwipeDownAction = homeSwipeDownAction,
         homeSwipeUpAction = homeSwipeUpAction,
         homeDoubleTapAction = homeDoubleTapAction,
@@ -487,6 +508,37 @@ private fun HomeAppsSubScreen(
         onToggleBottomSearchBar = { viewModel.setBottomSearchBar(it) },
         onLongPressDelayChange = { viewModel.setAppLongPressDelayMs(it) },
         onDrawerAutoReturnChange = { viewModel.setDrawerAutoReturnSeconds(it) },
+        onToggleDrawerAutoReturnFade = { viewModel.setDrawerAutoReturnFade(it) },
+        onToggleSearchLimitEnabled = { enabled ->
+            val ok = viewModel.setSearchLimitEnabled(enabled)
+            if (!ok) {
+                val remaining = SearchLimitPolicy.lockRemainingMs(
+                    enabled = true,
+                    lockedUntilMs = searchLimitLockedUntilMs,
+                    nowMs = System.currentTimeMillis()
+                )
+                Toast.makeText(
+                    context,
+                    strings.searchLimitLockedSubtitle(strings.formatDurationShort(remaining)),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        },
+        onSearchDailyLimitChange = { newLimit ->
+            val ok = viewModel.setSearchDailyLimit(newLimit)
+            if (!ok) {
+                val remaining = SearchLimitPolicy.lockRemainingMs(
+                    enabled = true,
+                    lockedUntilMs = searchLimitLockedUntilMs,
+                    nowMs = System.currentTimeMillis()
+                )
+                Toast.makeText(
+                    context,
+                    strings.searchLimitLockedSubtitle(strings.formatDurationShort(remaining)),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        },
         onSwipeDownChange = { viewModel.setHomeSwipeDownAction(it) },
         onSwipeUpChange = { viewModel.setHomeSwipeUpAction(it) },
         onDoubleTapChange = { viewModel.setHomeDoubleTapAction(it) }
@@ -513,6 +565,14 @@ internal fun HomeAppsSubScreenContent(
     onToggleBottomSearchBar: (Boolean) -> Unit = {},
     onLongPressDelayChange: (Int) -> Unit = {},
     onDrawerAutoReturnChange: (Int) -> Unit = {},
+    drawerAutoReturnFade: Boolean = false,
+    onToggleDrawerAutoReturnFade: (Boolean) -> Unit = {},
+    searchLimitEnabled: Boolean = false,
+    searchDailyLimit: Int = SearchLimitPolicy.DEFAULT_LIMIT,
+    searchLimitUsedCount: Int = 0,
+    searchLimitLockRemainingMs: Long = 0L,
+    onToggleSearchLimitEnabled: (Boolean) -> Unit = {},
+    onSearchDailyLimitChange: (Int) -> Unit = {},
     onSwipeDownChange: (HomeGestureAction) -> Unit = {},
     onSwipeUpChange: (HomeGestureAction) -> Unit = {},
     onDoubleTapChange: (HomeGestureAction) -> Unit = {}
@@ -558,6 +618,101 @@ internal fun HomeAppsSubScreenContent(
                 checked = bottomSearchBar,
                 onCheckedChange = onToggleBottomSearchBar
             )
+
+            val isSearchLimitRelaxLocked = searchLimitEnabled && searchLimitLockRemainingMs > 0L
+            SettingSwitchItem(
+                title = strings.searchLimitTitle,
+                subtitle = if (isSearchLimitRelaxLocked) {
+                    strings.searchLimitLockedSubtitle(strings.formatDurationShort(searchLimitLockRemainingMs))
+                } else {
+                    strings.searchLimitSubtitle
+                },
+                checked = searchLimitEnabled,
+                onCheckedChange = onToggleSearchLimitEnabled
+            )
+
+            if (searchLimitEnabled) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = strings.searchLimitMaxLabel,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = PureWhite
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = strings.searchLimitUsageLabel(searchLimitUsedCount, searchDailyLimit),
+                                fontSize = 12.sp,
+                                color = GrayMedium
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val canDecrease = searchDailyLimit > SearchLimitPolicy.MIN_LIMIT
+                            val canIncrease = !isSearchLimitRelaxLocked && searchDailyLimit < SearchLimitPolicy.MAX_LIMIT
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .border(
+                                        1.dp,
+                                        if (canDecrease) BorderDark else DarkSurfaceVariant,
+                                        RoundedCornerShape(6.dp)
+                                    )
+                                    .clickable(enabled = canDecrease) {
+                                        onSearchDailyLimitChange(searchDailyLimit - 1)
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "−",
+                                    fontSize = 18.sp,
+                                    color = if (canDecrease) PureWhite else GrayMedium
+                                )
+                            }
+                            Text(
+                                text = "$searchDailyLimit",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PureWhite,
+                                modifier = Modifier.padding(horizontal = 14.dp)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .border(
+                                        1.dp,
+                                        if (canIncrease) BorderDark else DarkSurfaceVariant,
+                                        RoundedCornerShape(6.dp)
+                                    )
+                                    .clickable(enabled = canIncrease) {
+                                        onSearchDailyLimitChange(searchDailyLimit + 1)
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "+",
+                                    fontSize = 18.sp,
+                                    color = if (canIncrease) PureWhite else GrayMedium
+                                )
+                            }
+                        }
+                    }
+                }
+            }
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))
 
@@ -607,6 +762,15 @@ internal fun HomeAppsSubScreenContent(
                 )
             }
 
+            if (drawerAutoReturnSeconds > 0) {
+                SettingSwitchItem(
+                    title = strings.drawerAutoReturnFadeTitle,
+                    subtitle = strings.drawerAutoReturnFadeSubtitle,
+                    checked = drawerAutoReturnFade,
+                    onCheckedChange = onToggleDrawerAutoReturnFade
+                )
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -650,6 +814,15 @@ internal fun HomeAppsSubScreenContent(
                         activeTrackColor = PureWhite,
                         inactiveTrackColor = DarkSurfaceVariant
                     )
+                )
+            }
+
+            if (drawerAutoReturnSeconds > 0) {
+                SettingSwitchItem(
+                    title = strings.drawerAutoReturnFadeTitle,
+                    subtitle = strings.drawerAutoReturnFadeSubtitle,
+                    checked = drawerAutoReturnFade,
+                    onCheckedChange = onToggleDrawerAutoReturnFade
                 )
             }
 

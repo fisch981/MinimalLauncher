@@ -1,6 +1,7 @@
 package de.fisch981.minimallauncher.data.backup
 
 import de.fisch981.minimallauncher.data.model.HomeGestureAction
+import de.fisch981.minimallauncher.data.model.SearchLimitPolicy
 
 data class LauncherBackupData(
     val format: String = LauncherBackupCodec.FORMAT_ID,
@@ -23,6 +24,9 @@ data class LauncherBackupData(
     val smoothWaveScroll: Boolean = true,
     val smoothWaveShift: Boolean = true,
     val drawerAutoReturnSeconds: Int = 15,
+    val drawerAutoReturnFade: Boolean = false,
+    val searchLimitEnabled: Boolean = false,
+    val searchDailyLimit: Int = SearchLimitPolicy.DEFAULT_LIMIT,
     val autoUpdateCheck: Boolean = true,
     val autoDownloadOnWifi: Boolean = true,
     val updateNotifications: Boolean = true,
@@ -80,6 +84,9 @@ object LauncherBackupCodec {
         appendBoolField(sb, "smoothWaveScroll", data.smoothWaveScroll, indent = 2, trailingComma = true)
         appendBoolField(sb, "smoothWaveShift", data.smoothWaveShift, indent = 2, trailingComma = true)
         appendIntField(sb, "drawerAutoReturnSeconds", data.drawerAutoReturnSeconds, indent = 2, trailingComma = true)
+        appendBoolField(sb, "drawerAutoReturnFade", data.drawerAutoReturnFade, indent = 2, trailingComma = true)
+        appendBoolField(sb, "searchLimitEnabled", data.searchLimitEnabled, indent = 2, trailingComma = true)
+        appendIntField(sb, "searchDailyLimit", data.searchDailyLimit, indent = 2, trailingComma = true)
         appendBoolField(sb, "autoUpdateCheck", data.autoUpdateCheck, indent = 2, trailingComma = true)
         appendBoolField(sb, "autoDownloadOnWifi", data.autoDownloadOnWifi, indent = 2, trailingComma = true)
         appendBoolField(sb, "updateNotifications", data.updateNotifications, indent = 2, trailingComma = true)
@@ -143,6 +150,10 @@ object LauncherBackupCodec {
             smoothWaveScroll = (root["smoothWaveScroll"] as? Boolean) ?: true,
             smoothWaveShift = (root["smoothWaveShift"] as? Boolean) ?: true,
             drawerAutoReturnSeconds = ((root["drawerAutoReturnSeconds"] as? Number)?.toInt() ?: 15).coerceIn(0, 120),
+            drawerAutoReturnFade = (root["drawerAutoReturnFade"] as? Boolean) ?: false,
+            searchLimitEnabled = (root["searchLimitEnabled"] as? Boolean) ?: false,
+            searchDailyLimit = ((root["searchDailyLimit"] as? Number)?.toInt() ?: SearchLimitPolicy.DEFAULT_LIMIT)
+                .coerceIn(SearchLimitPolicy.MIN_LIMIT, SearchLimitPolicy.MAX_LIMIT),
             autoUpdateCheck = (root["autoUpdateCheck"] as? Boolean) ?: true,
             autoDownloadOnWifi = (root["autoDownloadOnWifi"] as? Boolean) ?: true,
             updateNotifications = (root["updateNotifications"] as? Boolean) ?: true,
