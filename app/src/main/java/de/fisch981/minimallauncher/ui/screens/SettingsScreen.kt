@@ -57,10 +57,14 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -476,13 +480,50 @@ private fun HomeAppsSubScreen(
     val homeSwipeUpAction by viewModel.homeSwipeUpAction.collectAsState()
     val homeDoubleTapAction by viewModel.homeDoubleTapAction.collectAsState()
 
-    val nowMs = System.currentTimeMillis()
-    val searchLimitUsedCount = SearchLimitPolicy.usedCount(searchQueryTimestamps, nowMs)
-    val searchLimitLockRemainingMs = SearchLimitPolicy.lockRemainingMs(
-        enabled = searchLimitEnabled,
-        lockedUntilMs = searchLimitLockedUntilMs,
-        nowMs = nowMs
-    )
+    val sessionOpenedAtMs = remember { System.currentTimeMillis() }
+    val initialSearchLimitEnabled = remember { searchLimitEnabled }
+    val initialSearchDailyLimit = remember { searchDailyLimit }
+    val initialSearchLockedUntilMs = remember { searchLimitLockedUntilMs }
+    val sessionRelaxLocked = remember {
+        SearchLimitPolicy.isRelaxLocked(
+            enabled = initialSearchLimitEnabled,
+            lockedUntilMs = initialSearchLockedUntilMs,
+            nowMs = sessionOpenedAtMs
+        )
+    }
+    val sessionMaxAllowedLimit = if (sessionRelaxLocked) {
+        initialSearchDailyLimit
+    } else {
+        SearchLimitPolicy.MAX_LIMIT
+    }
+    var draftSearchLimitEnabled by remember { mutableStateOf(initialSearchLimitEnabled) }
+    var draftSearchDailyLimit by remember { mutableIntStateOf(initialSearchDailyLimit) }
+
+    val latestDraftEnabled by rememberUpdatedState(draftSearchLimitEnabled)
+    val latestDraftLimit by rememberUpdatedState(draftSearchDailyLimit)
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.commitSearchLimitSession(
+                initialEnabled = initialSearchLimitEnabled,
+                initialLimit = initialSearchDailyLimit,
+                initialLockedUntilMs = initialSearchLockedUntilMs,
+                draftEnabled = latestDraftEnabled,
+                draftLimit = latestDraftLimit
+            )
+        }
+    }
+
+    val searchLimitUsedCount = SearchLimitPolicy.usedCount(searchQueryTimestamps, sessionOpenedAtMs)
+    val searchLimitLockRemainingMs = if (sessionRelaxLocked) {
+        SearchLimitPolicy.lockRemainingMs(
+            enabled = initialSearchLimitEnabled,
+            lockedUntilMs = initialSearchLockedUntilMs,
+            nowMs = sessionOpenedAtMs
+        )
+    } else {
+        0L
+    }
 
     HomeAppsSubScreenContent(
         favoriteCount = uiState.favoriteApps.size,
@@ -493,8 +534,9 @@ private fun HomeAppsSubScreen(
         appLongPressDelayMs = appLongPressDelayMs,
         drawerAutoReturnSeconds = drawerAutoReturnSeconds,
         drawerAutoReturnFade = drawerAutoReturnFade,
-        searchLimitEnabled = searchLimitEnabled,
-        searchDailyLimit = searchDailyLimit,
+        searchLimitEnabled = draftSearchLimitEnabled,
+        searchDailyLimit = draftSearchDailyLimit,
+        searchLimitMaxAllowed = sessionMaxAllowedLimit,
         searchLimitUsedCount = searchLimitUsedCount,
         searchLimitLockRemainingMs = searchLimitLockRemainingMs,
         homeSwipeDownAction = homeSwipeDownAction,
@@ -510,33 +552,26 @@ private fun HomeAppsSubScreen(
         onDrawerAutoReturnChange = { viewModel.setDrawerAutoReturnSeconds(it) },
         onToggleDrawerAutoReturnFade = { viewModel.setDrawerAutoReturnFade(it) },
         onToggleSearchLimitEnabled = { enabled ->
-            val ok = viewModel.setSearchLimitEnabled(enabled)
-            if (!ok) {
-                val remaining = SearchLimitPolicy.lockRemainingMs(
-                    enabled = true,
-                    lockedUntilMs = searchLimitLockedUntilMs,
-                    nowMs = System.currentTimeMillis()
-                )
+            if (!enabled && sessionRelaxLocked) {
                 Toast.makeText(
                     context,
-                    strings.searchLimitLockedSubtitle(strings.formatDurationShort(remaining)),
+                    strings.searchLimitLockedSubtitle(strings.formatDurationShort(searchLimitLockRemainingMs)),
                     Toast.LENGTH_SHORT
                 ).show()
+            } else {
+                draftSearchLimitEnabled = enabled
             }
         },
         onSearchDailyLimitChange = { newLimit ->
-            val ok = viewModel.setSearchDailyLimit(newLimit)
-            if (!ok) {
-                val remaining = SearchLimitPolicy.lockRemainingMs(
-                    enabled = true,
-                    lockedUntilMs = searchLimitLockedUntilMs,
-                    nowMs = System.currentTimeMillis()
-                )
+            val clamped = SearchLimitPolicy.clampLimit(newLimit)
+            if (clamped > sessionMaxAllowedLimit) {
                 Toast.makeText(
                     context,
-                    strings.searchLimitLockedSubtitle(strings.formatDurationShort(remaining)),
+                    strings.searchLimitLockedSubtitle(strings.formatDurationShort(searchLimitLockRemainingMs)),
                     Toast.LENGTH_SHORT
                 ).show()
+            } else {
+                draftSearchDailyLimit = clamped
             }
         },
         onSwipeDownChange = { viewModel.setHomeSwipeDownAction(it) },
@@ -569,6 +604,7 @@ internal fun HomeAppsSubScreenContent(
     onToggleDrawerAutoReturnFade: (Boolean) -> Unit = {},
     searchLimitEnabled: Boolean = false,
     searchDailyLimit: Int = SearchLimitPolicy.DEFAULT_LIMIT,
+    searchLimitMaxAllowed: Int = SearchLimitPolicy.MAX_LIMIT,
     searchLimitUsedCount: Int = 0,
     searchLimitLockRemainingMs: Long = 0L,
     onToggleSearchLimitEnabled: (Boolean) -> Unit = {},
@@ -663,7 +699,7 @@ internal fun HomeAppsSubScreenContent(
                         Spacer(modifier = Modifier.width(12.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val canDecrease = searchDailyLimit > SearchLimitPolicy.MIN_LIMIT
-                            val canIncrease = !isSearchLimitRelaxLocked && searchDailyLimit < SearchLimitPolicy.MAX_LIMIT
+                            val canIncrease = searchDailyLimit < searchLimitMaxAllowed
                             Box(
                                 modifier = Modifier
                                     .size(34.dp)

@@ -85,4 +85,59 @@ class SearchLimitPolicyTest {
         )
         assertEquals(lockUntil + window, newLock)
     }
+
+    @Test
+    fun commitSession_allowsFreelyEnablingAndIncreasingBeforeLeavingSettings() {
+        // First time enabling + raising limit from 10 -> 20 in one session
+        val enabledAndRaised = SearchLimitPolicy.commitSession(
+            initialEnabled = false,
+            initialLimit = 10,
+            initialLockedUntilMs = 0L,
+            draftEnabled = true,
+            draftLimit = 20,
+            nowMs = now
+        )
+        assertTrue(enabledAndRaised.enabled)
+        assertEquals(20, enabledAndRaised.limit)
+        assertEquals(now + window, enabledAndRaised.lockedUntilMs)
+
+        // While 24h lock is active: lowering from 20 -> 8 is allowed & keeps lock
+        val loweredWhileLocked = SearchLimitPolicy.commitSession(
+            initialEnabled = true,
+            initialLimit = 20,
+            initialLockedUntilMs = now + window,
+            draftEnabled = true,
+            draftLimit = 8,
+            nowMs = now + 60_000L
+        )
+        assertTrue(loweredWhileLocked.enabled)
+        assertEquals(8, loweredWhileLocked.limit)
+        assertEquals(now + window, loweredWhileLocked.lockedUntilMs)
+
+        // While 24h lock is active: disabling or raising above initialLimit is rejected
+        val relaxBlocked = SearchLimitPolicy.commitSession(
+            initialEnabled = true,
+            initialLimit = 8,
+            initialLockedUntilMs = now + window,
+            draftEnabled = false,
+            draftLimit = 25,
+            nowMs = now + 120_000L
+        )
+        assertTrue(relaxBlocked.enabled)
+        assertEquals(8, relaxBlocked.limit)
+        assertEquals(now + window, relaxBlocked.lockedUntilMs)
+
+        // After 24h cooldown: raising from 10 -> 20 starts a new 24h lock
+        val raisedAfterCooldown = SearchLimitPolicy.commitSession(
+            initialEnabled = true,
+            initialLimit = 10,
+            initialLockedUntilMs = now + window,
+            draftEnabled = true,
+            draftLimit = 20,
+            nowMs = now + window
+        )
+        assertTrue(raisedAfterCooldown.enabled)
+        assertEquals(20, raisedAfterCooldown.limit)
+        assertEquals(now + 2L * window, raisedAfterCooldown.lockedUntilMs)
+    }
 }

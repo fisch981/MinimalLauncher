@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.7.1] - 2026-12-16
+
+### Deutsch
+- **Suchlimit-Bearbeitung erst beim Verlassen der Einstellungen fixieren:** Während die Seite *Homescreen & Apps* geöffnet ist, lässt sich das 24h-Suchlimit beim Aktivieren bzw. nach Ablauf der 24h-Frist frei in beide Richtungen anpassen (`+` und `−`). Die 24-Stunden-Sperre gegen Erhöhen und Deaktivieren greift erst beim Verlassen der Einstellungsseite.
+
+### English
+- **Commit 24h Search Limit Cooldown on Leaving Settings:** While *Home Screen & Apps* is open, the search limit can be freely adjusted in both directions (`+` and `−`) when enabling or after cooldown expiry; the 24-hour lock against increasing or disabling now takes effect when leaving the Settings page.
+
+---
+
 ## [1.7.0] - 2026-12-16
 
 ### Deutsch

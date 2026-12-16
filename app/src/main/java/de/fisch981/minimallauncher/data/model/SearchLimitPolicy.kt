@@ -7,6 +7,12 @@ data class SearchLimitState(
     val recentTimestampsMs: List<Long> = emptyList()
 )
 
+data class SearchLimitCommitResult(
+    val enabled: Boolean,
+    val limit: Int,
+    val lockedUntilMs: Long
+)
+
 object SearchLimitPolicy {
 
     const val WINDOW_MS = 24L * 60L * 60L * 1000L
@@ -107,5 +113,34 @@ object SearchLimitPolicy {
         } else {
             currentLockedUntilMs
         }
+    }
+
+    fun commitSession(
+        initialEnabled: Boolean,
+        initialLimit: Int,
+        initialLockedUntilMs: Long,
+        draftEnabled: Boolean,
+        draftLimit: Int,
+        nowMs: Long
+    ): SearchLimitCommitResult {
+        val oldLimit = clampLimit(initialLimit)
+        val newLimit = clampLimit(draftLimit)
+        val wasLocked = isRelaxLocked(initialEnabled, initialLockedUntilMs, nowMs)
+
+        val finalEnabled = if (wasLocked && !draftEnabled) true else draftEnabled
+        val finalLimit = if (wasLocked && newLimit > oldLimit) oldLimit else newLimit
+
+        val finalLockedUntilMs = when {
+            !finalEnabled -> 0L
+            !initialEnabled && finalEnabled -> nowMs + WINDOW_MS
+            finalLimit > oldLimit -> nowMs + WINDOW_MS
+            else -> initialLockedUntilMs
+        }
+
+        return SearchLimitCommitResult(
+            enabled = finalEnabled,
+            limit = finalLimit,
+            lockedUntilMs = finalLockedUntilMs
+        )
     }
 }

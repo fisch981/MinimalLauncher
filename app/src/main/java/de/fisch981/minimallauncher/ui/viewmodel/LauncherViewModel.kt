@@ -1061,6 +1061,36 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun commitSearchLimitSession(
+        initialEnabled: Boolean,
+        initialLimit: Int,
+        initialLockedUntilMs: Long,
+        draftEnabled: Boolean,
+        draftLimit: Int
+    ) {
+        val nowMs = System.currentTimeMillis()
+        val result = SearchLimitPolicy.commitSession(
+            initialEnabled = initialEnabled,
+            initialLimit = initialLimit,
+            initialLockedUntilMs = initialLockedUntilMs,
+            draftEnabled = draftEnabled,
+            draftLimit = draftLimit,
+            nowMs = nowMs
+        )
+        if (result.enabled != initialEnabled ||
+            result.limit != SearchLimitPolicy.clampLimit(initialLimit) ||
+            result.lockedUntilMs != initialLockedUntilMs
+        ) {
+            viewModelScope.launch {
+                favoritesRepository.setSearchLimitConfig(
+                    enabled = result.enabled,
+                    limit = result.limit,
+                    lockedUntilMs = result.lockedUntilMs
+                )
+            }
+        }
+    }
+
     fun setAutoUpdateCheck(enabled: Boolean) {
         viewModelScope.launch {
             favoritesRepository.setAutoUpdateCheck(enabled)
