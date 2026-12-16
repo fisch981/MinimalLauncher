@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.7.2] - 2026-12-16
+
+### Deutsch
+- Interne Verbesserungen und Stabilitätspflege.
+
+### English
+- Internal improvements and maintenance.
+
+---
+
 ## [1.7.1] - 2026-12-16
 
 ### Deutsch

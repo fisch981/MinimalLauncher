@@ -1061,6 +1061,16 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun resetSearchLimitLock() {
+        viewModelScope.launch {
+            favoritesRepository.setSearchLimitConfig(
+                enabled = searchLimitEnabled.value,
+                limit = searchDailyLimit.value,
+                lockedUntilMs = 0L
+            )
+        }
+    }
+
     fun commitSearchLimitSession(
         initialEnabled: Boolean,
         initialLimit: Int,

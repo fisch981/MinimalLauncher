@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import java.text.DateFormat
@@ -15,6 +16,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,7 +75,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
 import de.fisch981.minimallauncher.data.update.AppUpdateNotifier
 import androidx.compose.ui.text.font.FontWeight
@@ -100,6 +107,7 @@ import de.fisch981.minimallauncher.ui.viewmodel.SettingsCategory
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 @Composable
@@ -483,12 +491,14 @@ private fun HomeAppsSubScreen(
     val sessionOpenedAtMs = remember { System.currentTimeMillis() }
     val initialSearchLimitEnabled = remember { searchLimitEnabled }
     val initialSearchDailyLimit = remember { searchDailyLimit }
-    val initialSearchLockedUntilMs = remember { searchLimitLockedUntilMs }
-    val sessionRelaxLocked = remember {
-        SearchLimitPolicy.isRelaxLocked(
-            enabled = initialSearchLimitEnabled,
-            lockedUntilMs = initialSearchLockedUntilMs,
-            nowMs = sessionOpenedAtMs
+    var initialSearchLockedUntilMs by remember { mutableLongStateOf(searchLimitLockedUntilMs) }
+    var sessionRelaxLocked by remember {
+        mutableStateOf(
+            SearchLimitPolicy.isRelaxLocked(
+                enabled = initialSearchLimitEnabled,
+                lockedUntilMs = initialSearchLockedUntilMs,
+                nowMs = sessionOpenedAtMs
+            )
         )
     }
     val sessionMaxAllowedLimit = if (sessionRelaxLocked) {
@@ -499,6 +509,7 @@ private fun HomeAppsSubScreen(
     var draftSearchLimitEnabled by remember { mutableStateOf(initialSearchLimitEnabled) }
     var draftSearchDailyLimit by remember { mutableIntStateOf(initialSearchDailyLimit) }
 
+    val latestInitialLockedUntilMs by rememberUpdatedState(initialSearchLockedUntilMs)
     val latestDraftEnabled by rememberUpdatedState(draftSearchLimitEnabled)
     val latestDraftLimit by rememberUpdatedState(draftSearchDailyLimit)
 
@@ -507,7 +518,7 @@ private fun HomeAppsSubScreen(
             viewModel.commitSearchLimitSession(
                 initialEnabled = initialSearchLimitEnabled,
                 initialLimit = initialSearchDailyLimit,
-                initialLockedUntilMs = initialSearchLockedUntilMs,
+                initialLockedUntilMs = latestInitialLockedUntilMs,
                 draftEnabled = latestDraftEnabled,
                 draftLimit = latestDraftLimit
             )
@@ -574,6 +585,13 @@ private fun HomeAppsSubScreen(
                 draftSearchDailyLimit = clamped
             }
         },
+        onDebugResetSearchLimitLock = {
+            if (sessionRelaxLocked) {
+                initialSearchLockedUntilMs = 0L
+                sessionRelaxLocked = false
+                viewModel.resetSearchLimitLock()
+            }
+        },
         onSwipeDownChange = { viewModel.setHomeSwipeDownAction(it) },
         onSwipeUpChange = { viewModel.setHomeSwipeUpAction(it) },
         onDoubleTapChange = { viewModel.setHomeDoubleTapAction(it) }
@@ -609,6 +627,7 @@ internal fun HomeAppsSubScreenContent(
     searchLimitLockRemainingMs: Long = 0L,
     onToggleSearchLimitEnabled: (Boolean) -> Unit = {},
     onSearchDailyLimitChange: (Int) -> Unit = {},
+    onDebugResetSearchLimitLock: () -> Unit = {},
     onSwipeDownChange: (HomeGestureAction) -> Unit = {},
     onSwipeUpChange: (HomeGestureAction) -> Unit = {},
     onDoubleTapChange: (HomeGestureAction) -> Unit = {}
@@ -656,16 +675,36 @@ internal fun HomeAppsSubScreenContent(
             )
 
             val isSearchLimitRelaxLocked = searchLimitEnabled && searchLimitLockRemainingMs > 0L
-            SettingSwitchItem(
-                title = strings.searchLimitTitle,
-                subtitle = if (isSearchLimitRelaxLocked) {
-                    strings.searchLimitLockedSubtitle(strings.formatDurationShort(searchLimitLockRemainingMs))
-                } else {
-                    strings.searchLimitSubtitle
-                },
-                checked = searchLimitEnabled,
-                onCheckedChange = onToggleSearchLimitEnabled
-            )
+            val view = LocalView.current
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(isSearchLimitRelaxLocked) {
+                        if (!isSearchLimitRelaxLocked) return@pointerInput
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            val up = withTimeoutOrNull(10_000L) {
+                                waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                            }
+                            if (up == null) {
+                                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                onDebugResetSearchLimitLock()
+                                waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                            }
+                        }
+                    }
+            ) {
+                SettingSwitchItem(
+                    title = strings.searchLimitTitle,
+                    subtitle = if (isSearchLimitRelaxLocked) {
+                        strings.searchLimitLockedSubtitle(strings.formatDurationShort(searchLimitLockRemainingMs))
+                    } else {
+                        strings.searchLimitSubtitle
+                    },
+                    checked = searchLimitEnabled,
+                    onCheckedChange = onToggleSearchLimitEnabled
+                )
+            }
 
             if (searchLimitEnabled) {
                 Card(
