@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.8.0] - 2026-12-18
+
+### Deutsch
+- **Zuletzt benutzte Apps immer ausklappen:** Neue Option in den Einstellungen (*Homescreen & Apps*), um die Liste der zuletzt benutzten Apps auf der Startseite dauerhaft ausgeklappt zu halten. Ist die Option aktiv, lässt sich die Liste nicht mehr einklappen und der Pfeil neben der Überschrift wird ausgeblendet.
+
+### English
+- **Always expand recently used apps:** Added a new setting (*Home Screen & Apps*) to keep the recently used apps list permanently expanded on the home screen. When enabled, the list cannot be collapsed and the arrow icon next to the heading is hidden.
+
+---
+
 ## [1.7.2] - 2026-12-16
 
 ### Deutsch

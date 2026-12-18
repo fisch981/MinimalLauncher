@@ -35,6 +35,7 @@ class FavoritesRepository(private val context: Context) {
         private val KEY_CUSTOM_NAMES = stringPreferencesKey("custom_app_names")
         private val KEY_RECENT_APPS = stringPreferencesKey("recent_apps_order")
         private val KEY_SHOW_RECENT_APPS = booleanPreferencesKey("show_recent_apps")
+        private val KEY_ALWAYS_EXPAND_RECENT_APPS = booleanPreferencesKey("always_expand_recent_apps")
         private val KEY_LEFT_WAVE_COUNT = intPreferencesKey("left_wave_usage_count")
         private val KEY_RIGHT_WAVE_COUNT = intPreferencesKey("right_wave_usage_count")
         private val KEY_APP_LAUNCH_COUNTS = stringPreferencesKey("app_launch_counts")
@@ -267,6 +268,10 @@ class FavoritesRepository(private val context: Context) {
 
     val showRecentAppsFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[KEY_SHOW_RECENT_APPS] ?: true
+    }
+
+    val alwaysExpandRecentAppsFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_ALWAYS_EXPAND_RECENT_APPS] ?: false
     }
 
     val waveUsageStatsFlow: Flow<WaveUsageStats> = context.dataStore.data.map { prefs ->
@@ -628,6 +633,12 @@ class FavoritesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setAlwaysExpandRecentApps(alwaysExpand: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_ALWAYS_EXPAND_RECENT_APPS] = alwaysExpand
+        }
+    }
+
     suspend fun recordWaveUsage(isRightSide: Boolean) {
         context.dataStore.edit { prefs ->
             val key = if (isRightSide) KEY_RIGHT_WAVE_COUNT else KEY_LEFT_WAVE_COUNT
@@ -873,6 +884,7 @@ class FavoritesRepository(private val context: Context) {
             showBattery = prefs[KEY_SHOW_BATTERY] ?: true,
             showNextAlarm = prefs[KEY_SHOW_NEXT_ALARM] ?: true,
             showRecentApps = prefs[KEY_SHOW_RECENT_APPS] ?: true,
+            alwaysExpandRecentApps = prefs[KEY_ALWAYS_EXPAND_RECENT_APPS] ?: false,
             showAppIcons = prefs[KEY_SHOW_APP_ICONS] ?: true,
             hideStatusBar = prefs[KEY_HIDE_STATUS_BAR] ?: false,
             showBottomActions = prefs[KEY_SHOW_BOTTOM_ACTIONS] ?: true,
@@ -952,6 +964,7 @@ class FavoritesRepository(private val context: Context) {
             prefs[KEY_SHOW_BATTERY] = data.showBattery
             prefs[KEY_SHOW_NEXT_ALARM] = data.showNextAlarm
             prefs[KEY_SHOW_RECENT_APPS] = data.showRecentApps
+            prefs[KEY_ALWAYS_EXPAND_RECENT_APPS] = data.alwaysExpandRecentApps
             prefs[KEY_SHOW_APP_ICONS] = data.showAppIcons
             prefs[KEY_HIDE_STATUS_BAR] = data.hideStatusBar
             prefs[KEY_SHOW_BOTTOM_ACTIONS] = data.showBottomActions

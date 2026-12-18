@@ -129,6 +129,7 @@ fun HomeScreen(
     val showNextAlarm by viewModel.showNextAlarm.collectAsState()
     val showMedia by viewModel.showMedia.collectAsState()
     val showRecentApps by viewModel.showRecentApps.collectAsState()
+    val alwaysExpandRecentApps by viewModel.alwaysExpandRecentApps.collectAsState()
     val showAppIcons by viewModel.showAppIcons.collectAsState()
     val showBottomActions by viewModel.showBottomActions.collectAsState()
     val bottomSearchBar by viewModel.bottomSearchBar.collectAsState()
@@ -819,8 +820,9 @@ fun HomeScreen(
                             RecentAppsEntry(
                                 recentApps = uiState.recentApps,
                                 notifications = notifications,
-                                isExpanded = isRecentExpanded,
-                                onToggleExpand = { isRecentExpanded = !isRecentExpanded },
+                                isExpanded = alwaysExpandRecentApps || isRecentExpanded,
+                                isCollapsible = !alwaysExpandRecentApps,
+                                onToggleExpand = { if (!alwaysExpandRecentApps) isRecentExpanded = !isRecentExpanded },
                                 onLaunchApp = {
                                     isRecentExpanded = false
                                     viewModel.launchApp(it)
@@ -1206,6 +1208,7 @@ private fun RecentAppsEntry(
     recentApps: List<AppItem>,
     notifications: Map<String, List<AppNotificationItem>>,
     isExpanded: Boolean,
+    isCollapsible: Boolean = true,
     onToggleExpand: () -> Unit,
     onLaunchApp: (AppItem) -> Unit,
     onLongClickApp: (AppItem) -> Unit,
@@ -1234,7 +1237,7 @@ private fun RecentAppsEntry(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onToggleExpand)
+                .then(if (isCollapsible) Modifier.clickable(onClick = onToggleExpand) else Modifier)
                 .padding(start = startPadding, end = endPadding, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -1252,13 +1255,15 @@ private fun RecentAppsEntry(
                 fontFamily = appFontFamily,
                 color = GrayLight
             )
-            Spacer(modifier = Modifier.width(6.dp))
-            Icon(
-                imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                contentDescription = if (isExpanded) strings.collapse else strings.expand,
-                tint = GrayMedium,
-                modifier = Modifier.size(18.dp)
-            )
+            if (isCollapsible) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (isExpanded) strings.collapse else strings.expand,
+                    tint = GrayMedium,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
 
         if (isExpanded) {
