@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.8.2] - 2026-12-18
+
+### Deutsch
+- Text auf dem Homescreen (Favoriten & Zuletzt benutzt) auch ohne App-Icons leicht nach rechts eingerückt (16dp)
+
+### English
+- Text auf dem Homescreen (Favoriten & Zuletzt benutzt) auch ohne App-Icons leicht nach rechts eingerückt (16dp)
+
 ## [1.8.1] - 2026-12-18
 
 ### Deutsch

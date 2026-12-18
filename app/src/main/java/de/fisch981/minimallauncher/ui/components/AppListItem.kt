@@ -87,6 +87,7 @@ fun AppListItem(
     slideOutOnDismiss: Boolean = false,
     onNotificationActionClick: ((notificationKey: String, actionIndex: Int) -> Unit)? = null,
     longPressDelayMs: Int = 500,
+    indentWithoutIcon: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val visibleNotifications = remember(notifications) {
@@ -117,6 +118,7 @@ fun AppListItem(
 
     val vPad = verticalPaddingDp.coerceIn(2, 18).dp
     val startInset = if (hasLeftWave) 72.dp else 28.dp
+    val effectiveStartInset = if (!showIcon && indentWithoutIcon) startInset + 16.dp else startInset
     val endInset = if (hasRightWave) 56.dp else 24.dp
 
     Box(
@@ -274,7 +276,7 @@ fun AppListItem(
                     onLongClick = onLongClick
                 )
                 .padding(
-                    start = startInset,
+                    start = effectiveStartInset,
                     end = endInset,
                     top = vPad,
                     bottom = vPad
