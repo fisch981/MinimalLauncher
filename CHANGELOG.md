@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.8.5] - 2026-12-18
+
+### Deutsch
+- Footer-Aktionen (Suche, Favoriten bearbeiten, Launcher-Einstellungen) bei ausgeblendeten App-Icons um 16dp eingerückt, bündig mit den App-Bezeichnungen
+
+### English
+- Footer-Aktionen (Suche, Favoriten bearbeiten, Launcher-Einstellungen) bei ausgeblendeten App-Icons um 16dp eingerückt, bündig mit den App-Bezeichnungen
+
 ## [1.8.4] - 2026-12-18
 
 ### Deutsch

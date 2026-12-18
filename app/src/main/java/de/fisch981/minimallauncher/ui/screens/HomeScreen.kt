@@ -1192,7 +1192,11 @@ private fun ActionRowButton(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 11.dp),
+            .padding(
+                start = if (!showIcon) 16.dp else 0.dp,
+                top = 11.dp,
+                bottom = 11.dp
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showIcon) {
