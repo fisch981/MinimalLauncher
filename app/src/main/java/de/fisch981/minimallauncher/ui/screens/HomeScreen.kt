@@ -947,7 +947,8 @@ fun HomeScreen(
                             hasRightWave = hasRightWave,
                             onDismissNotifications = { viewModel.dismissNotificationsForApp(app.packageName) },
                             onNotificationActionClick = { key, idx -> viewModel.triggerNotificationAction(key, idx) },
-                            longPressDelayMs = appLongPressDelayMs
+                            longPressDelayMs = appLongPressDelayMs,
+                            indentWithoutIcon = true
                         )
                     }
                 }

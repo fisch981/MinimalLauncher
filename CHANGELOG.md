@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.8.3] - 2026-12-18
+
+### Deutsch
+- Einrückung ohne App-Icons (16dp) auch in der App-Liste (alle Apps) aktiviert, identisch zum Homescreen
+
+### English
+- Einrückung ohne App-Icons (16dp) auch in der App-Liste (alle Apps) aktiviert, identisch zum Homescreen
+
 ## [1.8.2] - 2026-12-18
 
 ### Deutsch
