@@ -971,18 +971,21 @@ fun HomeScreen(
                             icon = Icons.Default.Search,
                             label = strings.searchAppsButton,
                             fontFamily = appFontFamily,
+                            showIcon = showAppIcons,
                             onClick = { viewModel.setSearchOpen(true) }
                         )
                         ActionRowButton(
                             icon = Icons.Default.Star,
                             label = strings.editFavorites,
                             fontFamily = appFontFamily,
+                            showIcon = showAppIcons,
                             onClick = { viewModel.setManageFavoritesOpen(true) }
                         )
                         ActionRowButton(
                             icon = Icons.Default.Settings,
                             label = strings.launcherSettings,
                             fontFamily = appFontFamily,
+                            showIcon = showAppIcons,
                             onClick = { viewModel.setSettingsOpen(true) }
                         )
                     }
@@ -1181,6 +1184,7 @@ private fun ActionRowButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     fontFamily: FontFamily = FontFamily.SansSerif,
+    showIcon: Boolean = true,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1191,13 +1195,15 @@ private fun ActionRowButton(
             .padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = GrayLight,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(14.dp))
+        if (showIcon) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = GrayLight,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+        }
         Text(
             text = label,
             fontSize = 15.sp,

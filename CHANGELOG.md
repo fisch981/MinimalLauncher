@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.8.4] - 2026-12-18
+
+### Deutsch
+- Icons vor Suche, Favoriten bearbeiten und Launcher-Einstellungen im App-Drawer-Footer werden bei ausgeblendeten App-Icons ebenfalls ausgeblendet
+
+### English
+- Icons vor Suche, Favoriten bearbeiten und Launcher-Einstellungen im App-Drawer-Footer werden bei ausgeblendeten App-Icons ebenfalls ausgeblendet
+
 ## [1.8.3] - 2026-12-18
 
 ### Deutsch
