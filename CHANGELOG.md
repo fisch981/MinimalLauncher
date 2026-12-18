@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.8.1] - 2026-12-18
+
+### Deutsch
+- Option in den Einstellungen zum Ausblenden des Symbols vor Zuletzt benutzt auf dem Homescreen ergaenzt.
+
+### English
+- Option in den Einstellungen zum Ausblenden des Symbols vor Zuletzt benutzt auf dem Homescreen ergaenzt.
+
 ## [1.8.0] - 2026-12-18
 
 ### Deutsch

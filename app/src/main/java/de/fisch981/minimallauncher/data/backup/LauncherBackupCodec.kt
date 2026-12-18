@@ -38,6 +38,7 @@ data class LauncherBackupData(
     val showNextAlarm: Boolean = true,
     val showRecentApps: Boolean = true,
     val alwaysExpandRecentApps: Boolean = false,
+    val showRecentAppsIcon: Boolean = true,
     val showAppIcons: Boolean = true,
     val hideStatusBar: Boolean = false,
     val showBottomActions: Boolean = true,
@@ -99,6 +100,7 @@ object LauncherBackupCodec {
         appendBoolField(sb, "showNextAlarm", data.showNextAlarm, indent = 2, trailingComma = true)
         appendBoolField(sb, "showRecentApps", data.showRecentApps, indent = 2, trailingComma = true)
         appendBoolField(sb, "alwaysExpandRecentApps", data.alwaysExpandRecentApps, indent = 2, trailingComma = true)
+        appendBoolField(sb, "showRecentAppsIcon", data.showRecentAppsIcon, indent = 2, trailingComma = true)
         appendBoolField(sb, "showAppIcons", data.showAppIcons, indent = 2, trailingComma = true)
         appendBoolField(sb, "hideStatusBar", data.hideStatusBar, indent = 2, trailingComma = true)
         appendBoolField(sb, "showBottomActions", data.showBottomActions, indent = 2, trailingComma = true)
@@ -167,6 +169,7 @@ object LauncherBackupCodec {
             showNextAlarm = (root["showNextAlarm"] as? Boolean) ?: true,
             showRecentApps = (root["showRecentApps"] as? Boolean) ?: true,
             alwaysExpandRecentApps = (root["alwaysExpandRecentApps"] as? Boolean) ?: false,
+            showRecentAppsIcon = (root["showRecentAppsIcon"] as? Boolean) ?: true,
             showAppIcons = (root["showAppIcons"] as? Boolean) ?: true,
             hideStatusBar = (root["hideStatusBar"] as? Boolean) ?: false,
             showBottomActions = (root["showBottomActions"] as? Boolean) ?: true,

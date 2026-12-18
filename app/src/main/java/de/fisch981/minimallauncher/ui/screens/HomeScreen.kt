@@ -130,6 +130,7 @@ fun HomeScreen(
     val showMedia by viewModel.showMedia.collectAsState()
     val showRecentApps by viewModel.showRecentApps.collectAsState()
     val alwaysExpandRecentApps by viewModel.alwaysExpandRecentApps.collectAsState()
+    val showRecentAppsIcon by viewModel.showRecentAppsIcon.collectAsState()
     val showAppIcons by viewModel.showAppIcons.collectAsState()
     val showBottomActions by viewModel.showBottomActions.collectAsState()
     val bottomSearchBar by viewModel.bottomSearchBar.collectAsState()
@@ -822,6 +823,7 @@ fun HomeScreen(
                                 notifications = notifications,
                                 isExpanded = alwaysExpandRecentApps || isRecentExpanded,
                                 isCollapsible = !alwaysExpandRecentApps,
+                                showHeaderIcon = showRecentAppsIcon,
                                 onToggleExpand = { if (!alwaysExpandRecentApps) isRecentExpanded = !isRecentExpanded },
                                 onLaunchApp = {
                                     isRecentExpanded = false
@@ -1209,6 +1211,7 @@ private fun RecentAppsEntry(
     notifications: Map<String, List<AppNotificationItem>>,
     isExpanded: Boolean,
     isCollapsible: Boolean = true,
+    showHeaderIcon: Boolean = true,
     onToggleExpand: () -> Unit,
     onLaunchApp: (AppItem) -> Unit,
     onLongClickApp: (AppItem) -> Unit,
@@ -1241,13 +1244,15 @@ private fun RecentAppsEntry(
                 .padding(start = startPadding, end = endPadding, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.History,
-                contentDescription = strings.recentlyUsed,
-                tint = GrayLight,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
+            if (showHeaderIcon) {
+                Icon(
+                    imageVector = Icons.Default.History,
+                    contentDescription = strings.recentlyUsed,
+                    tint = GrayLight,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
             Text(
                 text = strings.recentlyUsed,
                 fontSize = 14.sp,

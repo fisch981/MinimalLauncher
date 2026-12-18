@@ -476,6 +476,7 @@ private fun HomeAppsSubScreen(
     val uiState by viewModel.launcherState.collectAsState()
     val showRecentApps by viewModel.showRecentApps.collectAsState()
     val alwaysExpandRecentApps by viewModel.alwaysExpandRecentApps.collectAsState()
+    val showRecentAppsIcon by viewModel.showRecentAppsIcon.collectAsState()
     val showBottomActions by viewModel.showBottomActions.collectAsState()
     val bottomSearchBar by viewModel.bottomSearchBar.collectAsState()
     val appLongPressDelayMs by viewModel.appLongPressDelayMs.collectAsState()
@@ -541,6 +542,7 @@ private fun HomeAppsSubScreen(
         favoriteCount = uiState.favoriteApps.size,
         showRecentApps = showRecentApps,
         alwaysExpandRecentApps = alwaysExpandRecentApps,
+        showRecentAppsIcon = showRecentAppsIcon,
         hiddenCount = uiState.hiddenApps.size,
         showBottomActions = showBottomActions,
         bottomSearchBar = bottomSearchBar,
@@ -559,6 +561,7 @@ private fun HomeAppsSubScreen(
         onManageFavoritesClick = { viewModel.setManageFavoritesOpen(true) },
         onToggleRecentApps = { viewModel.toggleShowRecentApps(it) },
         onToggleAlwaysExpandRecentApps = { viewModel.toggleAlwaysExpandRecentApps(it) },
+        onToggleShowRecentAppsIcon = { viewModel.toggleShowRecentAppsIcon(it) },
         onHiddenAppsClick = { viewModel.setHiddenAppsOpen(true) },
         onToggleBottomActions = { viewModel.toggleShowBottomActions(it) },
         onToggleBottomSearchBar = { viewModel.setBottomSearchBar(it) },
@@ -606,6 +609,7 @@ internal fun HomeAppsSubScreenContent(
     favoriteCount: Int,
     showRecentApps: Boolean,
     alwaysExpandRecentApps: Boolean = false,
+    showRecentAppsIcon: Boolean = true,
     hiddenCount: Int,
     showBottomActions: Boolean,
     appLongPressDelayMs: Int,
@@ -617,6 +621,7 @@ internal fun HomeAppsSubScreenContent(
     onManageFavoritesClick: () -> Unit = {},
     onToggleRecentApps: (Boolean) -> Unit = {},
     onToggleAlwaysExpandRecentApps: (Boolean) -> Unit = {},
+    onToggleShowRecentAppsIcon: (Boolean) -> Unit = {},
     onHiddenAppsClick: () -> Unit = {},
     onToggleBottomActions: (Boolean) -> Unit = {},
     bottomSearchBar: Boolean = false,
@@ -661,6 +666,12 @@ internal fun HomeAppsSubScreenContent(
                     subtitle = strings.alwaysExpandRecentAppsSubtitle,
                     checked = alwaysExpandRecentApps,
                     onCheckedChange = onToggleAlwaysExpandRecentApps
+                )
+                SettingSwitchItem(
+                    title = strings.showRecentAppsIconTitle,
+                    subtitle = strings.showRecentAppsIconSubtitle,
+                    checked = showRecentAppsIcon,
+                    onCheckedChange = onToggleShowRecentAppsIcon
                 )
             }
 

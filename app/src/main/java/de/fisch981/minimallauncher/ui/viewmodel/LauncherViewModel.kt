@@ -119,6 +119,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val alwaysExpandRecentApps: StateFlow<Boolean> = favoritesRepository.alwaysExpandRecentAppsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val showRecentAppsIcon: StateFlow<Boolean> = favoritesRepository.showRecentAppsIconFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     val showAppIcons: StateFlow<Boolean> = favoritesRepository.showAppIconsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
@@ -825,6 +828,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun toggleAlwaysExpandRecentApps(alwaysExpand: Boolean) {
         viewModelScope.launch {
             favoritesRepository.setAlwaysExpandRecentApps(alwaysExpand)
+        }
+    }
+
+    fun toggleShowRecentAppsIcon(show: Boolean) {
+        viewModelScope.launch {
+            favoritesRepository.setShowRecentAppsIcon(show)
         }
     }
 
