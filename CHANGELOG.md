@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.8.6] - 2026-12-19
+
+### Deutsch
+- Doppelten Schalter für 'Sanfter Übergang beim Zurückkehren' in den Einstellungen entfernt / Removed duplicate 'Smooth fade on auto-return' toggle in settings
+
+### English
+- Doppelten Schalter für 'Sanfter Übergang beim Zurückkehren' in den Einstellungen entfernt / Removed duplicate 'Smooth fade on auto-return' toggle in settings
+
 ## [1.8.5] - 2026-12-18
 
 ### Deutsch

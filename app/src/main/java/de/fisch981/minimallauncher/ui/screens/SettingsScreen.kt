@@ -862,15 +862,6 @@ internal fun HomeAppsSubScreenContent(
                 )
             }
 
-            if (drawerAutoReturnSeconds > 0) {
-                SettingSwitchItem(
-                    title = strings.drawerAutoReturnFadeTitle,
-                    subtitle = strings.drawerAutoReturnFadeSubtitle,
-                    checked = drawerAutoReturnFade,
-                    onCheckedChange = onToggleDrawerAutoReturnFade
-                )
-            }
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
