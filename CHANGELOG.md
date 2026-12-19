@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.3] - 2026-12-19
+
+### Deutsch
+- Nicht mehr genutzte Dialog-Strings für Pinned Shortcuts aus AppStrings entfernt
+
+### English
+- Nicht mehr genutzte Dialog-Strings für Pinned Shortcuts aus AppStrings entfernt
+
 ## [1.9.2] - 2026-12-19
 
 ### Deutsch
