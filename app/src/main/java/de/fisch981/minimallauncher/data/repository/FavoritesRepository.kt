@@ -806,7 +806,7 @@ class FavoritesRepository(private val context: Context) {
     suspend fun setCustomAppName(
         appKey: String,
         componentKey: String,
-        packageName: String,
+        packageName: String?,
         customName: String
     ) {
         context.dataStore.edit { prefs ->
@@ -815,11 +815,11 @@ class FavoritesRepository(private val context: Context) {
             if (trimmed.isBlank()) {
                 current.remove(appKey)
                 current.remove(componentKey)
-                current.remove(packageName)
+                if (!packageName.isNullOrBlank()) current.remove(packageName)
             } else {
                 current[appKey] = trimmed
                 current[componentKey] = trimmed
-                current[packageName] = trimmed
+                if (!packageName.isNullOrBlank()) current[packageName] = trimmed
             }
             prefs[KEY_CUSTOM_NAMES] = serializeCustomIcons(current)
         }

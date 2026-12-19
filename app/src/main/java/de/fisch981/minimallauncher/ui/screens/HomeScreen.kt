@@ -1099,6 +1099,7 @@ fun HomeScreen(
                 onResetIconClick = { viewModel.resetAppIcon(currentApp) },
                 onHideApp = { viewModel.hideApp(currentApp) },
                 onUnhideApp = { viewModel.unhideApp(currentApp) },
+                onRemoveShortcut = { viewModel.removePinnedShortcut(currentApp) },
                 onLaunchShortcut = { viewModel.launchShortcut(it) },
                 onNotificationActionClick = { key, idx -> viewModel.triggerNotificationAction(key, idx) },
                 fontFamily = appFontFamily

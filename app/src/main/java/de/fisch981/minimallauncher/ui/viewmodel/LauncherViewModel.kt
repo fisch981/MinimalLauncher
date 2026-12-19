@@ -299,7 +299,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
         val renamedByKey = allApps.associate { app ->
             val componentKey = "${app.packageName}/${app.activityName}"
-            val customName = customNames[app.key] ?: customNames[componentKey] ?: customNames[app.packageName]
+            val customName = if (app.isPinnedShortcut) {
+                customNames[app.key] ?: customNames[componentKey]
+            } else {
+                customNames[app.key] ?: customNames[componentKey] ?: customNames[app.packageName]
+            }
             val effectiveLabel = if (!customName.isNullOrBlank()) customName else app.label
             app.key to app.copy(label = effectiveLabel, originalLabel = app.label)
         }
@@ -319,7 +323,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             processedApps.firstOrNull { app ->
                 app.key == key ||
                     "${app.packageName}/${app.activityName}" == key ||
-                    app.packageName == key
+                    (!app.isPinnedShortcut && app.packageName == key)
             }
         }
             .distinctBy { it.key }
@@ -340,7 +344,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             finalProcessedApps.firstOrNull { app ->
                 app.key == key ||
                     "${app.packageName}/${app.activityName}" == key ||
-                    app.packageName == key
+                    (!app.isPinnedShortcut && app.packageName == key)
             }
         }
             .filter { !it.isFavorite }
@@ -350,7 +354,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         val mostUsedApps = finalProcessedApps.mapNotNull { app ->
             val count = launchCounts[app.key]
                 ?: launchCounts["${app.packageName}/${app.activityName}"]
-                ?: launchCounts[app.packageName]
+                ?: (if (!app.isPinnedShortcut) launchCounts[app.packageName] else null)
                 ?: 0
             if (count > 0) AppLaunchStat(app = app, launchCount = count) else null
         }.sortedWith(
@@ -652,7 +656,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             favoritesRepository.setCustomAppName(
                 appKey = app.key,
                 componentKey = "${app.packageName}/${app.activityName}",
-                packageName = app.packageName,
+                packageName = if (app.isPinnedShortcut) null else app.packageName,
                 customName = newName
             )
             closeRenameDialog()
@@ -662,6 +666,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun openPopup(app: AppItem) {
         _selectedAppForPopup.value = app
         _selectedAppShortcuts.value = emptyList()
+        if (app.isPinnedShortcut) return
         viewModelScope.launch {
             val shortcuts = try {
                 withContext(Dispatchers.IO) {
@@ -699,6 +704,27 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun removePinnedShortcut(app: AppItem) {
+        if (!app.isPinnedShortcut) return
+        viewModelScope.launch {
+            val componentKey = "${app.packageName}/${app.activityName}"
+            withContext(Dispatchers.IO) {
+                appRepository.removePinnedShortcut(app)
+                importedIcons.removeForApp(componentKey, null)
+            }
+            favoritesRepository.removeFavorite(app.key)
+            favoritesRepository.removeCustomIconForApp(app.key, componentKey)
+            favoritesRepository.setCustomAppName(
+                appKey = app.key,
+                componentKey = componentKey,
+                packageName = null,
+                customName = ""
+            )
+            _customIconsCount.value = importedIcons.count()
+            iconPackManager.clearIconCache()
+        }
+    }
+
     fun openIconEditor(app: AppItem) {
         _appForIconEditing.value = app
     }
@@ -709,13 +735,19 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun setCustomAppIcon(app: AppItem, drawableName: String) {
         viewModelScope.launch {
-            favoritesRepository.saveCustomIcons(
+            val overrides = if (app.isPinnedShortcut) {
+                mapOf(
+                    app.key to drawableName,
+                    "${app.packageName}/${app.activityName}" to drawableName
+                )
+            } else {
                 mapOf(
                     app.key to drawableName,
                     app.packageName to drawableName,
                     "${app.packageName}/${app.activityName}" to drawableName
                 )
-            )
+            }
+            favoritesRepository.saveCustomIcons(overrides)
             iconPackManager.clearIconCache()
             closeIconEditor()
         }
@@ -723,20 +755,22 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun applyPickedIconFromResult(app: AppItem, data: Intent?, onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
+            val pkgForIcon = if (app.isPinnedShortcut) null else app.packageName
+            val componentKey = "${app.packageName}/${app.activityName}"
             val saved = withContext(Dispatchers.IO) {
                 val bitmap = iconPackManager.extractBitmapFromPickerResult(data)
                 if (bitmap != null) {
-                    importedIcons.saveBitmapForApp("${app.packageName}/${app.activityName}", app.packageName, bitmap)
+                    importedIcons.saveBitmapForApp(componentKey, pkgForIcon, bitmap)
                 } else {
                     false
                 }
             }
             if (saved) {
-                favoritesRepository.removeCustomIconForApp(
-                    app.key,
-                    app.packageName,
-                    "${app.packageName}/${app.activityName}"
-                )
+                if (app.isPinnedShortcut) {
+                    favoritesRepository.removeCustomIconForApp(app.key, componentKey)
+                } else {
+                    favoritesRepository.removeCustomIconForApp(app.key, app.packageName, componentKey)
+                }
                 _customIconsCount.value = importedIcons.count()
                 iconPackManager.clearIconCache()
                 appRepository.refreshApps()
@@ -747,13 +781,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun resetAppIcon(app: AppItem) {
         viewModelScope.launch {
-            favoritesRepository.removeCustomIconForApp(
-                app.key,
-                app.packageName,
-                "${app.packageName}/${app.activityName}"
-            )
+            val componentKey = "${app.packageName}/${app.activityName}"
+            val pkgForIcon = if (app.isPinnedShortcut) null else app.packageName
+            if (app.isPinnedShortcut) {
+                favoritesRepository.removeCustomIconForApp(app.key, componentKey)
+            } else {
+                favoritesRepository.removeCustomIconForApp(app.key, app.packageName, componentKey)
+            }
             withContext(Dispatchers.IO) {
-                importedIcons.removeForApp("${app.packageName}/${app.activityName}", app.packageName)
+                importedIcons.removeForApp(componentKey, pkgForIcon)
             }
             _customIconsCount.value = importedIcons.count()
             iconPackManager.clearIconCache()

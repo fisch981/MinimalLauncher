@@ -80,6 +80,7 @@ fun AppPopupSheet(
     onResetIconClick: () -> Unit = {},
     onHideApp: () -> Unit,
     onUnhideApp: () -> Unit = {},
+    onRemoveShortcut: () -> Unit = {},
     onLaunchShortcut: (ShortcutItem) -> Unit,
     onNotificationActionClick: (notificationKey: String, actionIndex: Int) -> Unit = { _, _ -> },
     fontFamily: FontFamily = FontFamily.SansSerif
@@ -142,8 +143,8 @@ fun AppPopupSheet(
                 }
             }
 
-            // App Shortcuts
-            if (shortcuts.isNotEmpty()) {
+            // App Shortcuts (only for regular apps)
+            if (!app.isPinnedShortcut && shortcuts.isNotEmpty()) {
                 Text(
                     text = strings.shortcutsHeader,
                     fontSize = 12.sp,
@@ -200,7 +201,7 @@ fun AppPopupSheet(
             val notificationCount = remember(notifications) {
                 NotificationStateUtils.countActiveNotifications(notifications)
             }
-            if (displayNotifications.isNotEmpty()) {
+            if (!app.isPinnedShortcut && displayNotifications.isNotEmpty()) {
                 Text(
                     text = if (notificationCount > 1) {
                         "${strings.notificationsHeader} ($notificationCount)"
@@ -322,31 +323,43 @@ fun AppPopupSheet(
                 }
             )
 
-            PopupActionItem(
-                icon = if (app.isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                label = if (app.isHidden) strings.unhideAppAction else strings.hideAppAction,
-                fontFamily = fontFamily,
-                onClick = {
-                    if (app.isHidden) onUnhideApp() else onHideApp()
-                    onDismiss()
-                }
-            )
+            if (app.isPinnedShortcut) {
+                PopupActionItem(
+                    icon = Icons.Default.Delete,
+                    label = strings.removeShortcutAction,
+                    fontFamily = fontFamily,
+                    onClick = {
+                        onRemoveShortcut()
+                        onDismiss()
+                    }
+                )
+            } else {
+                PopupActionItem(
+                    icon = if (app.isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                    label = if (app.isHidden) strings.unhideAppAction else strings.hideAppAction,
+                    fontFamily = fontFamily,
+                    onClick = {
+                        if (app.isHidden) onUnhideApp() else onHideApp()
+                        onDismiss()
+                    }
+                )
 
-            PopupActionItem(
-                icon = Icons.Default.Info,
-                label = strings.systemAppDetailsAction,
-                fontFamily = fontFamily,
-                onClick = {
-                    try {
-                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = Uri.fromParts("package", app.packageName, null)
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        }
-                        context.startActivity(intent)
-                    } catch (_: Exception) {}
-                    onDismiss()
-                }
-            )
+                PopupActionItem(
+                    icon = Icons.Default.Info,
+                    label = strings.systemAppDetailsAction,
+                    fontFamily = fontFamily,
+                    onClick = {
+                        try {
+                            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = Uri.fromParts("package", app.packageName, null)
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            }
+                            context.startActivity(intent)
+                        } catch (_: Exception) {}
+                        onDismiss()
+                    }
+                )
+            }
         }
     }
 }

@@ -60,12 +60,14 @@ class ImportedIconStore(context: Context) {
         return result.toList().sorted()
     }
 
-    fun removeForApp(component: String, packageName: String) {
+    fun removeForApp(component: String, packageName: String?) {
         File(dir, componentFile(component)).delete()
-        File(dir, packageFile(packageName)).delete()
+        if (!packageName.isNullOrBlank()) {
+            File(dir, packageFile(packageName)).delete()
+        }
     }
 
-    fun saveBitmapForApp(component: String, packageName: String, bitmap: Bitmap): Boolean {
+    fun saveBitmapForApp(component: String, packageName: String?, bitmap: Bitmap): Boolean {
         return runCatching {
             dir.mkdirs()
             val out = ByteArrayOutputStream()
@@ -73,7 +75,9 @@ class ImportedIconStore(context: Context) {
             val bytes = out.toByteArray()
             if (bytes.isEmpty()) return false
             File(dir, componentFile(component)).writeBytes(bytes)
-            File(dir, packageFile(packageName)).writeBytes(bytes)
+            if (!packageName.isNullOrBlank()) {
+                File(dir, packageFile(packageName)).writeBytes(bytes)
+            }
             true
         }.getOrDefault(false)
     }

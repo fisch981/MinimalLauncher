@@ -61,6 +61,14 @@ class AppRepository(
         override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) {
             schedulePackageRefresh()
         }
+
+        override fun onShortcutsChanged(
+            packageName: String,
+            shortcuts: MutableList<ShortcutInfo>,
+            user: UserHandle
+        ) {
+            schedulePackageRefresh()
+        }
     }
 
     private fun schedulePackageRefresh() {
@@ -168,10 +176,78 @@ class AppRepository(
             appList.add(item)
         }
 
+        // Load pinned shortcuts (e.g. Chrome web app shortcuts) into the App Drawer
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            val seenShortcuts = HashSet<String>()
+            for (profile in profiles) {
+                try {
+                    val query = LauncherApps.ShortcutQuery().apply {
+                        setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+                    }
+                    val pinned = launcherApps.getShortcuts(query, profile) ?: continue
+                    for (shortcut in pinned) {
+                        val pkg = shortcut.`package`
+                        if (pkg == context.packageName) continue
+                        val activityName = AppItem.shortcutActivityName(shortcut.id)
+                        val componentKey = "$pkg/$activityName"
+                        val key = "$componentKey#${profile.hashCode()}"
+                        if (!seenShortcuts.add(key)) continue
+
+                        val label = shortcut.shortLabel?.toString()?.takeIf { it.isNotBlank() }
+                            ?: shortcut.longLabel?.toString()?.takeIf { it.isNotBlank() }
+                            ?: shortcut.id
+                        val monoIcon = iconPackManager.getShortcutIcon(key, componentKey) {
+                            try {
+                                launcherApps.getShortcutIconDrawable(shortcut, 0)
+                            } catch (_: Exception) {
+                                null
+                            }
+                        }
+                        appList.add(
+                            AppItem(
+                                packageName = pkg,
+                                activityName = activityName,
+                                label = label,
+                                userHandle = profile,
+                                icon = monoIcon,
+                                shortcutId = shortcut.id,
+                                shortcutInfo = shortcut
+                            )
+                        )
+                    }
+                } catch (_: SecurityException) {
+                    // Launcher may not currently be the default launcher; skip pinned shortcuts
+                } catch (_: Exception) {
+                }
+            }
+        }
+
         appList.sortedWith(AppItem.ALPHABETICAL_COMPARATOR)
     }
 
     fun launchApp(app: AppItem, sourceBounds: Rect? = null) {
+        if (app.isPinnedShortcut) {
+            val shortcutId = app.shortcutId ?: return
+            val opts = if (sourceBounds != null) {
+                Bundle().apply {
+                    putParcelable("android.intent.extra.ORIGINATING_BOUNDS", sourceBounds)
+                }
+            } else null
+            try {
+                val info = app.shortcutInfo
+                if (info != null) {
+                    launcherApps.startShortcut(info, sourceBounds, opts)
+                } else {
+                    launcherApps.startShortcut(app.packageName, shortcutId, sourceBounds, opts, app.userHandle)
+                }
+            } catch (_: Exception) {
+                try {
+                    launcherApps.startShortcut(app.packageName, shortcutId, sourceBounds, opts, app.userHandle)
+                } catch (_: Exception) {}
+            }
+            return
+        }
+
         try {
             val opts = if (sourceBounds != null) {
                 val bundle = Bundle()
@@ -194,6 +270,24 @@ class AppRepository(
                     context.startActivity(intent)
                 }
             } catch (_: Exception) {}
+        }
+    }
+
+    fun removePinnedShortcut(app: AppItem): Boolean {
+        val shortcutId = app.shortcutId ?: return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return false
+        return try {
+            val query = LauncherApps.ShortcutQuery().apply {
+                setPackage(app.packageName)
+                setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+            }
+            val currentPinned = launcherApps.getShortcuts(query, app.userHandle) ?: emptyList()
+            val remainingIds = currentPinned.map { it.id }.filter { it != shortcutId }
+            launcherApps.pinShortcuts(app.packageName, remainingIds, app.userHandle)
+            schedulePackageRefresh()
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 

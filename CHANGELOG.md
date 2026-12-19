@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.0] - 2026-12-19
+
+### Deutsch
+- Unterstützung für Pinned Shortcuts (Webseiten-Verknüpfungen aus Chrome & anderen Apps) über ACTION_CONFIRM_PIN_SHORTCUT / PinItemRequest
+
+### English
+- Unterstützung für Pinned Shortcuts (Webseiten-Verknüpfungen aus Chrome & anderen Apps) über ACTION_CONFIRM_PIN_SHORTCUT / PinItemRequest
+
 ## [1.8.7] - 2026-12-19
 
 ### Deutsch

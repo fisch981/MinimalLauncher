@@ -458,6 +458,34 @@ class IconPackManager(
         return drawableToMonochromeBitmap(fallbackDrawableProvider(), isAlreadyLines = false)
     }
 
+    fun getShortcutIcon(
+        shortcutKey: String,
+        componentKey: String,
+        fallbackDrawableProvider: () -> Drawable?
+    ): Bitmap {
+        iconCache[shortcutKey]?.let { return it }
+
+        val resolved = resolveShortcutIcon(shortcutKey, componentKey, fallbackDrawableProvider)
+        iconCache[shortcutKey] = resolved
+        return resolved
+    }
+
+    private fun resolveShortcutIcon(
+        shortcutKey: String,
+        componentKey: String,
+        fallbackDrawableProvider: () -> Drawable?
+    ): Bitmap {
+        val overrideDrawableName = customOverridesMap[shortcutKey] ?: customOverridesMap[componentKey]
+        if (overrideDrawableName != null) {
+            getIconByName(overrideDrawableName)?.let { return it }
+        }
+
+        importedIcons.load(shortcutKey)?.let { return it }
+        importedIcons.load(componentKey)?.let { return it }
+
+        return drawableToMonochromeBitmap(fallbackDrawableProvider(), isAlreadyLines = false)
+    }
+
     /**
      * Transforms any drawable into a pure monochrome / high-contrast black & white bitmap
      */
