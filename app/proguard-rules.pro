@@ -5,6 +5,7 @@
 # Keep Android entry points & NotificationListenerService exact class names (used with ComponentName)
 -keep class de.fisch981.minimallauncher.MinimalLauncherApp { *; }
 -keep class de.fisch981.minimallauncher.MainActivity { *; }
+-keep class de.fisch981.minimallauncher.ui.PinShortcutActivity { *; }
 -keep class de.fisch981.minimallauncher.data.service.LauncherNotificationService { *; }
 
 # Keep ViewModels instantiated reflectively by ViewModelProvider.AndroidViewModelFactory

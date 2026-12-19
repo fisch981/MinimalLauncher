@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,9 +62,7 @@ import de.fisch981.minimallauncher.ui.theme.LocalAppStrings
 import de.fisch981.minimallauncher.ui.theme.MinimalLauncherTheme
 import de.fisch981.minimallauncher.ui.theme.PureBlack
 import de.fisch981.minimallauncher.ui.theme.PureWhite
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import java.util.Locale
 
 class PinShortcutActivity : ComponentActivity() {
@@ -78,13 +77,15 @@ class PinShortcutActivity : ComponentActivity() {
 
         val launcherApps = getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
         if (launcherApps == null) {
+            Toast.makeText(this, "LauncherApps unavailable", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
         val request = try {
             launcherApps.getPinItemRequest(intent)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Toast.makeText(this, "Pin request error: ${e.javaClass.simpleName}", Toast.LENGTH_SHORT).show()
             null
         }
 
@@ -92,12 +93,18 @@ class PinShortcutActivity : ComponentActivity() {
             !request.isValid ||
             request.requestType != LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT
         ) {
+            Toast.makeText(
+                this,
+                "Invalid shortcut pin request (null=${request == null})",
+                Toast.LENGTH_SHORT
+            ).show()
             finish()
             return
         }
 
         val shortcutInfo = request.shortcutInfo
         if (shortcutInfo == null) {
+            Toast.makeText(this, "ShortcutInfo missing", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -113,30 +120,27 @@ class PinShortcutActivity : ComponentActivity() {
             shortcutInfo.`package`
         }
 
-        val iconPackManager = IconPackManager(applicationContext, ImportedIconStore(applicationContext))
-        val previewIcon: Bitmap = iconPackManager.drawableToMonochromeBitmap(
-            try {
+        val previewIcon: Bitmap? = try {
+            val iconPackManager = IconPackManager(applicationContext, ImportedIconStore(applicationContext))
+            val drawable = try {
                 launcherApps.getShortcutIconDrawable(shortcutInfo, 0)
             } catch (_: Exception) {
                 null
-            },
-            isAlreadyLines = false
-        )
+            }
+            if (drawable != null) {
+                iconPackManager.drawableToMonochromeBitmap(drawable, isAlreadyLines = false)
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
 
         val favoritesRepository = FavoritesRepository(applicationContext)
-        val appLanguage = runBlocking {
-            favoritesRepository.appLanguageFlow.first()
-        }
-        val strings = when (appLanguage) {
-            AppLanguage.DE -> GermanStrings
-            AppLanguage.EN -> EnglishStrings
-            AppLanguage.SYSTEM -> {
-                if (Locale.getDefault().language.equals("de", ignoreCase = true)) {
-                    GermanStrings
-                } else {
-                    EnglishStrings
-                }
-            }
+        val systemDefaultStrings = if (Locale.getDefault().language.equals("de", ignoreCase = true)) {
+            GermanStrings
+        } else {
+            EnglishStrings
         }
 
         val activityName = AppItem.shortcutActivityName(shortcutInfo.id)
@@ -144,6 +148,12 @@ class PinShortcutActivity : ComponentActivity() {
         val shortcutKey = "$componentKey#${shortcutInfo.userHandle.hashCode()}"
 
         setContent {
+            val appLanguage by favoritesRepository.appLanguageFlow.collectAsState(initial = AppLanguage.SYSTEM)
+            val strings = when (appLanguage) {
+                AppLanguage.DE -> GermanStrings
+                AppLanguage.EN -> EnglishStrings
+                AppLanguage.SYSTEM -> systemDefaultStrings
+            }
             MinimalLauncherTheme {
                 CompositionLocalProvider(LocalAppStrings provides strings) {
                     PinShortcutDialogContent(
@@ -154,7 +164,12 @@ class PinShortcutActivity : ComponentActivity() {
                         onConfirm = { chosenName, addToFavorites ->
                             val accepted = try {
                                 request.accept()
-                            } catch (_: Exception) {
+                            } catch (e: Exception) {
+                                Toast.makeText(
+                                    applicationContext,
+                                    "Accept failed: ${e.javaClass.simpleName}",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                                 false
                             }
                             if (accepted) {

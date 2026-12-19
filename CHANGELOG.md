@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.1] - 2026-12-19
+
+### Deutsch
+- PinShortcutActivity abgesichert (taskAffinity, singleTop, ProGuard-Keep, kein runBlocking, sichtbares Fehler-Feedback via Toast)
+
+### English
+- PinShortcutActivity abgesichert (taskAffinity, singleTop, ProGuard-Keep, kein runBlocking, sichtbares Fehler-Feedback via Toast)
+
 ## [1.9.0] - 2026-12-19
 
 ### Deutsch
