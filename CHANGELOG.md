@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.2] - 2026-12-19
+
+### Deutsch
+- Pinned Shortcuts werden direkt ohne zweiten Bestätigungsdialog angenommen (nur noch Chrome-Dialog + kurze Toast-Meldung)
+
+### English
+- Pinned Shortcuts werden direkt ohne zweiten Bestätigungsdialog angenommen (nur noch Chrome-Dialog + kurze Toast-Meldung)
+
 ## [1.9.1] - 2026-12-19
 
 ### Deutsch
