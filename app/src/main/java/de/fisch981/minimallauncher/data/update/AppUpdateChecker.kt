@@ -13,6 +13,8 @@ object AppUpdateChecker {
 
     const val LATEST_RELEASE_URL =
         "https://api.github.com/repos/fisch981/MinimalLauncher/releases/latest"
+    const val RELEASES_LIST_URL =
+        "https://api.github.com/repos/fisch981/MinimalLauncher/releases?per_page=50"
     const val PREFERRED_APK_NAME = "MinimalLauncher-release.apk"
     const val AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
     const val FOREGROUND_ERROR_COOLDOWN_MS = 60L * 60L * 1000L
@@ -123,10 +125,80 @@ object AppUpdateChecker {
         )
     }
 
+    fun parseReleasesJson(json: String, currentVersion: String): AppUpdateRelease? {
+        val rawList = SimpleJsonParser.parseArray(json) ?: return null
+        val parsedReleases = mutableListOf<AppUpdateRelease>()
+        val allNoteEntries = mutableListOf<Pair<String, String>>()
+
+        for (item in rawList) {
+            val map = item as? Map<*, *> ?: continue
+            val isDraft = map["draft"] as? Boolean ?: false
+            val isPrerelease = map["prerelease"] as? Boolean ?: false
+            if (isDraft || isPrerelease) continue
+
+            val tagName = (map["tag_name"] as? String)?.trim().orEmpty()
+            val normalizedVersion = normalizeVersion(tagName)
+            if (parseSemVer(normalizedVersion) == null) continue
+
+            val releaseNotes = (map["body"] as? String)?.trim().orEmpty()
+            if (releaseNotes.isNotBlank()) {
+                allNoteEntries.add(normalizedVersion to releaseNotes)
+            }
+
+            val assets = (map["assets"] as? List<*>)?.mapNotNull { it as? Map<*, *> } ?: emptyList()
+            val preferredAsset = assets.firstOrNull { asset ->
+                (asset["name"] as? String).equals(PREFERRED_APK_NAME, ignoreCase = true)
+            } ?: assets.firstOrNull { asset ->
+                (asset["name"] as? String)?.endsWith(".apk", ignoreCase = true) == true
+            } ?: continue
+
+            val apkUrl = (preferredAsset["browser_download_url"] as? String)?.trim().orEmpty()
+            if (!isTrustedDownloadUrl(apkUrl)) continue
+
+            val apkSize = (preferredAsset["size"] as? Number)?.toLong() ?: 0L
+            val publishedAt = (map["published_at"] as? String)?.trim().orEmpty()
+
+            parsedReleases.add(
+                AppUpdateRelease(
+                    versionName = normalizedVersion,
+                    tagName = tagName,
+                    apkUrl = apkUrl,
+                    apkSizeBytes = apkSize,
+                    releaseNotes = releaseNotes,
+                    publishedAt = publishedAt
+                )
+            )
+        }
+
+        val latest = parsedReleases
+            .filter { isRemoteNewer(currentVersion, it.versionName) }
+            .maxWithOrNull { a, b -> compareVersions(a.versionName, b.versionName) ?: 0 }
+            ?: return null
+
+        val relevantNotes = allNoteEntries
+            .filter { (version, _) ->
+                val newerThanCurrent = compareVersions(version, currentVersion)?.let { it > 0 } == true
+                val upToLatest = compareVersions(version, latest.versionName)?.let { it <= 0 } == true
+                newerThanCurrent && upToLatest
+            }
+            .distinctBy { it.first }
+            .sortedWith { a, b -> compareVersions(b.first, a.first) ?: 0 }
+
+        val combinedNotes = when (relevantNotes.size) {
+            0 -> latest.releaseNotes
+            1 -> relevantNotes.first().second
+            else -> relevantNotes.joinToString("\n\n") { (version, notes) ->
+                "v$version\n$notes"
+            }
+        }
+
+        return latest.copy(releaseNotes = combinedNotes)
+    }
+
     fun checkLatestRelease(currentVersion: String, etag: String?): UpdateCheckResult {
         var connection: HttpURLConnection? = null
         return try {
-            connection = (URL(LATEST_RELEASE_URL).openConnection() as HttpURLConnection).apply {
+            connection = (URL(RELEASES_LIST_URL).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
@@ -143,13 +215,9 @@ object AppUpdateChecker {
                 HttpURLConnection.HTTP_NOT_MODIFIED -> UpdateCheckResult.NotModified
                 HttpURLConnection.HTTP_OK -> {
                     val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    val release = parseLatestReleaseJson(body)
+                    val release = parseReleasesJson(body, currentVersion)
                         ?: return UpdateCheckResult.UpToDate(responseEtag)
-                    if (isRemoteNewer(currentVersion, release.versionName)) {
-                        UpdateCheckResult.UpdateAvailable(release = release, etag = responseEtag)
-                    } else {
-                        UpdateCheckResult.UpToDate(responseEtag)
-                    }
+                    UpdateCheckResult.UpdateAvailable(release = release, etag = responseEtag)
                 }
                 else -> UpdateCheckResult.Error("HTTP $responseCode")
             }
@@ -330,6 +398,12 @@ internal object SimpleJsonParser {
         val parser = Parser(raw)
         val value = parser.parseValue()
         return value as? Map<String, Any?>
+    }
+
+    fun parseArray(raw: String): List<Any?>? {
+        val parser = Parser(raw)
+        val value = parser.parseValue()
+        return value as? List<Any?>
     }
 
     private class Parser(private val input: String) {

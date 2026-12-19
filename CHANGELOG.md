@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.8.7] - 2026-12-19
+
+### Deutsch
+- Update-Dialog fasst nun alle Changelogs zwischen installierter und neuester Version zusammen
+
+### English
+- Update-Dialog fasst nun alle Changelogs zwischen installierter und neuester Version zusammen
+
 ## [1.8.6] - 2026-12-19
 
 ### Deutsch

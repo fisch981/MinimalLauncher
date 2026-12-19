@@ -156,4 +156,74 @@ class AppUpdateCheckerTest {
         assertFalse(AppUpdateChecker.isHomeHintDismissed("1.5.5", "1.5.5", t0, t0 + interval))
         assertFalse(AppUpdateChecker.isHomeHintDismissed("1.5.5", "1.5.5", t0, t0 + interval + 60_000L))
     }
+
+    @Test
+    fun parseReleasesJson_combinesAllNewerReleaseNotesAndExcludesCurrentOrOlder() {
+        val json = """
+            [
+              {
+                "tag_name": "v1.5.7",
+                "draft": false,
+                "prerelease": false,
+                "published_at": "2026-12-19T10:00:00Z",
+                "body": "- Feature C",
+                "assets": [
+                  {
+                    "name": "MinimalLauncher-release.apk",
+                    "size": 1700000,
+                    "browser_download_url": "https://github.com/fisch981/MinimalLauncher/releases/download/v1.5.7/MinimalLauncher-release.apk"
+                  }
+                ]
+              },
+              {
+                "tag_name": "v1.5.6",
+                "draft": false,
+                "prerelease": true,
+                "body": "- Should be ignored",
+                "assets": []
+              },
+              {
+                "tag_name": "v1.5.5",
+                "draft": false,
+                "prerelease": false,
+                "published_at": "2026-12-17T10:00:00Z",
+                "body": "- Feature B",
+                "assets": [
+                  {
+                    "name": "MinimalLauncher-release.apk",
+                    "size": 1650000,
+                    "browser_download_url": "https://github.com/fisch981/MinimalLauncher/releases/download/v1.5.5/MinimalLauncher-release.apk"
+                  }
+                ]
+              },
+              {
+                "tag_name": "v1.5.4",
+                "draft": false,
+                "prerelease": false,
+                "published_at": "2026-12-15T10:00:00Z",
+                "body": "- Current version note",
+                "assets": [
+                  {
+                    "name": "MinimalLauncher-release.apk",
+                    "size": 1600000,
+                    "browser_download_url": "https://github.com/fisch981/MinimalLauncher/releases/download/v1.5.4/MinimalLauncher-release.apk"
+                  }
+                ]
+              }
+            ]
+        """.trimIndent()
+
+        val parsed = AppUpdateChecker.parseReleasesJson(json, currentVersion = "1.5.4")
+        assertNotNull(parsed)
+        assertEquals("1.5.7", parsed!!.versionName)
+        assertEquals("v1.5.7\n- Feature C\n\nv1.5.5\n- Feature B", parsed.releaseNotes)
+
+        val singleStep = AppUpdateChecker.parseReleasesJson(json, currentVersion = "1.5.5")
+        assertNotNull(singleStep)
+        assertEquals("1.5.7", singleStep!!.versionName)
+        assertEquals("- Feature C", singleStep.releaseNotes)
+
+        val upToDate = AppUpdateChecker.parseReleasesJson(json, currentVersion = "1.5.7")
+        assertNull(upToDate)
+    }
 }
