@@ -1,0 +1,11 @@
+MinimalLauncher is a minimalist, ergonomic Android launcher with a strict black-and-white AMOLED aesthetic, an alphabetical wave scroller, native Lines icon pack support, and automatic monochrome conversion for all apps.
+
+Features:
+- Alphabetical Wave Scroller (left, right, or both sides) with haptic feedback
+- Minimalist home screen with clock, optional date, battery & media widget
+- Ultra-minimalist options (text-only mode, hide status bar, search query limit)
+- Lines icon pack support & automatic monochrome icon conversion
+- Pop-up folders, app shortcuts, custom renaming & pinned web shortcuts
+- Notification previews & usage statistics
+- Nova Backup import & JSON backup/restore
+- Bilingual UI (English & German)
