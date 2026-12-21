@@ -35,7 +35,8 @@ Minimalistischer, ergonomischer Android-Launcher in kompromissloser **Schwarz-We
 
 Die signierte Release-APK steht direkt über GitHub Releases bereit:
 
-👉 **[Neueste Version herunterladen (GitHub Releases)](https://github.com/fisch981/MinimalLauncher/releases/latest)**
+👉 **[Neueste Version herunterladen (GitHub Releases)](https://github.com/fisch981/MinimalLauncher/releases/latest)**  
+🔄 **Automatische Updates über [Obtainium](https://github.com/ImranR98/Obtainium):** `https://github.com/fisch981/MinimalLauncher` als App-Quelle hinzufügen.
 
 ### 🛠️ Entwicklung & Build
 
@@ -76,7 +77,8 @@ Minimalist, ergonomic Android launcher with a strict **black-and-white / AMOLED 
 
 The signed release APK is available directly from GitHub Releases:
 
-👉 **[Download Latest Release (GitHub Releases)](https://github.com/fisch981/MinimalLauncher/releases/latest)**
+👉 **[Download Latest Release (GitHub Releases)](https://github.com/fisch981/MinimalLauncher/releases/latest)**  
+🔄 **Automatic updates via [Obtainium](https://github.com/ImranR98/Obtainium):** Add `https://github.com/fisch981/MinimalLauncher` as an app source.
 
 ### 🛠️ Development & Build
 
