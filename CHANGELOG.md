@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.5] - 2026-12-23
+
+### Deutsch
+- Versionsbump zum Testen des Auto-Update-Mechanismus (keine weiteren Aenderungen).
+
+### English
+- Versionsbump zum Testen des Auto-Update-Mechanismus (keine weiteren Aenderungen).
+
 ## [1.9.4] - 2026-12-23
 
 ### Deutsch
