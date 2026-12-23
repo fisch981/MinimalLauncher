@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.4] - 2026-12-23
+
+### Deutsch
+- Doppelte Anzeige von Benachrichtigungen für sichtbare zuletzt benutzte Apps auf dem Homescreen verhindert / Avoid duplicate notifications for visible recently used apps on the home screen
+
+### English
+- Doppelte Anzeige von Benachrichtigungen für sichtbare zuletzt benutzte Apps auf dem Homescreen verhindert / Avoid duplicate notifications for visible recently used apps on the home screen
+
 ## [1.9.3] - 2026-12-19
 
 ### Deutsch

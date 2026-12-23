@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.fisch981.minimallauncher.data.model.AppNotificationItem
+import de.fisch981.minimallauncher.data.service.NotificationStateUtils
 import de.fisch981.minimallauncher.ui.components.AppListItem
 import de.fisch981.minimallauncher.ui.components.AppPopupSheet
 import de.fisch981.minimallauncher.ui.components.DrawerLetterSection
@@ -329,30 +330,42 @@ fun HomeScreen(
         }
     }
 
-    val notifyingApps = remember(uiState.allApps, uiState.hiddenApps, uiState.favoriteApps, notifications) {
+    val isRecentVisibleOnHome = showRecentApps && (alwaysExpandRecentApps || isRecentExpanded)
+    val notifyingApps = remember(
+        uiState.allApps,
+        uiState.hiddenApps,
+        uiState.favoriteApps,
+        uiState.recentApps,
+        isRecentVisibleOnHome,
+        notifications
+    ) {
         if (notifications.isEmpty()) {
             emptyList()
         } else {
-            val favoritePackages = uiState.favoriteApps.mapTo(HashSet()) { it.packageName }
+            val excludedPackages = NotificationStateUtils.excludedPackagesForTopNotifications(
+                favoritePackages = uiState.favoriteApps.map { it.packageName },
+                recentPackages = uiState.recentApps.map { it.packageName },
+                isRecentSectionVisible = isRecentVisibleOnHome
+            )
             val byPackage = LinkedHashMap<String, AppItem>()
 
             for (app in uiState.allApps) {
                 if (!app.isFavorite &&
-                    app.packageName !in favoritePackages &&
+                    app.packageName !in excludedPackages &&
                     !notifications[app.packageName].isNullOrEmpty()
                 ) {
                     byPackage.putIfAbsent(app.packageName, app)
                 }
             }
             for (app in uiState.hiddenApps) {
-                if (app.packageName !in favoritePackages &&
+                if (app.packageName !in excludedPackages &&
                     !notifications[app.packageName].isNullOrEmpty()
                 ) {
                     byPackage.putIfAbsent(app.packageName, app)
                 }
             }
             for (pkg in notifications.keys) {
-                if (pkg !in favoritePackages &&
+                if (pkg !in excludedPackages &&
                     !byPackage.containsKey(pkg) &&
                     !notifications[pkg].isNullOrEmpty()
                 ) {

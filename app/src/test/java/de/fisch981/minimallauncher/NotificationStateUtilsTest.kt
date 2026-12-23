@@ -385,4 +385,36 @@ class NotificationStateUtilsTest {
         assertEquals(listOf("sum"), NotificationStateUtils.visibleNotificationsForDisplay(summaryOnly).map { it.key })
         assertEquals(0, NotificationStateUtils.countActiveNotifications(emptyList()))
     }
+
+    @Test
+    fun testExcludedPackagesForTopNotifications() {
+        val favorites = listOf("com.fav.one", "com.fav.two")
+        val recents = listOf(
+            "com.android.vending",
+            "com.recent.two",
+            "com.recent.three",
+            "com.recent.four",
+            "com.recent.five",
+            "com.recent.six"
+        )
+
+        // When recent apps are expanded/visible, first 5 recents are excluded alongside favorites
+        val expandedExcluded = NotificationStateUtils.excludedPackagesForTopNotifications(
+            favoritePackages = favorites,
+            recentPackages = recents,
+            isRecentSectionVisible = true
+        )
+        assertTrue("com.fav.one" in expandedExcluded)
+        assertTrue("com.android.vending" in expandedExcluded)
+        assertTrue("com.recent.five" in expandedExcluded)
+        assertFalse("com.recent.six" in expandedExcluded)
+
+        // When recent apps are collapsed/hidden, only favorites are excluded
+        val collapsedExcluded = NotificationStateUtils.excludedPackagesForTopNotifications(
+            favoritePackages = favorites,
+            recentPackages = recents,
+            isRecentSectionVisible = false
+        )
+        assertEquals(setOf("com.fav.one", "com.fav.two"), collapsedExcluded)
+    }
 }

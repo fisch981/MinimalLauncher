@@ -167,4 +167,23 @@ internal object NotificationStateUtils {
         }
         return items
     }
+
+    /**
+     * Returns package names whose notifications are already rendered inline on the Home screen
+     * (favorites, plus visible recently used apps) so the top notification section does not
+     * display them a second time.
+     */
+    fun excludedPackagesForTopNotifications(
+        favoritePackages: Collection<String>,
+        recentPackages: Collection<String>,
+        isRecentSectionVisible: Boolean,
+        maxVisibleRecentApps: Int = 5
+    ): Set<String> {
+        val excluded = HashSet<String>(favoritePackages.size + maxVisibleRecentApps.coerceAtLeast(0))
+        excluded.addAll(favoritePackages)
+        if (isRecentSectionVisible && maxVisibleRecentApps > 0) {
+            recentPackages.take(maxVisibleRecentApps).forEach { excluded.add(it) }
+        }
+        return excluded
+    }
 }
