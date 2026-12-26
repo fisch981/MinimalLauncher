@@ -287,6 +287,8 @@ data class AppStrings(
     val updateInstallPermissionHint: String,
     val updateErrorFormat: String
 ) {
+    val holdToConfirmHint: String
+        get() = if (isGerman) "Gedrückt halten" else "Hold to confirm"
     fun appsSelectedSubtitle(count: Int): String = String.format(dateLocale, appsSelectedFormat, count)
     fun originalNameSubtitle(original: String): String = String.format(dateLocale, originalNameFormat, original)
     fun novaCustomMappingsActive(count: Int): String = String.format(dateLocale, novaCustomMappingsActiveFormat, count)

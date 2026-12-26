@@ -38,6 +38,7 @@ import de.fisch981.minimallauncher.ui.theme.GrayMedium
 import de.fisch981.minimallauncher.ui.theme.LocalAppStrings
 import de.fisch981.minimallauncher.ui.theme.PureBlack
 import de.fisch981.minimallauncher.ui.theme.PureWhite
+import kotlin.math.roundToInt
 
 @Composable
 fun UpdateDialog(
@@ -167,16 +168,17 @@ fun UpdateDialog(
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(
-                        text = if (updateState.isApkDownloaded) {
+                    ProgressButtonContent(
+                        isLoading = updateState.isDownloading,
+                        label = if (updateState.isApkDownloaded) {
                             strings.updateDialogInstallAction
                         } else {
                             strings.updateDialogDownloadInstallAction
                         },
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        maxLines = 1,
-                        softWrap = false
+                        progress = updateState.downloadProgress,
+                        loadingLabel = updateState.downloadProgress?.let { "${(it * 100).roundToInt()}%" },
+                        spinnerColor = PureWhite,
+                        fontSize = 13.sp
                     )
                 }
             }

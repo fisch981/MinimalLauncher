@@ -93,6 +93,10 @@ import de.fisch981.minimallauncher.data.model.SearchLimitPolicy
 import de.fisch981.minimallauncher.data.repository.LauncherUtils
 import de.fisch981.minimallauncher.data.service.LauncherNotificationService
 import de.fisch981.minimallauncher.data.update.AppUpdateUiState
+import de.fisch981.minimallauncher.ui.components.HoldToConfirmBox
+import de.fisch981.minimallauncher.ui.components.ProgressButtonContent
+import de.fisch981.minimallauncher.ui.components.SegmentedPillSelector
+import de.fisch981.minimallauncher.ui.components.SquashSwitch
 import de.fisch981.minimallauncher.ui.theme.AppLanguage
 import de.fisch981.minimallauncher.ui.theme.BorderDark
 import de.fisch981.minimallauncher.ui.theme.DarkSurfaceVariant
@@ -1228,43 +1232,18 @@ internal fun IconsWaveSubScreenContent(
                     fontSize = 12.sp
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val options = listOf(
+                val waveSideOptions = remember(strings) {
+                    listOf(
                         ScrollerSide.LEFT to strings.sideLeft,
                         ScrollerSide.RIGHT to strings.sideRight,
                         ScrollerSide.BOTH to strings.sideBoth
                     )
-                    for ((option, label) in options) {
-                        val selected = scrollerSide == option
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (selected) PureWhite else DarkSurfaceVariant)
-                                .border(
-                                    1.dp,
-                                    if (selected) PureWhite else BorderDark,
-                                    RoundedCornerShape(8.dp)
-                                )
-                                .clickable { onSelectScrollerSide(option) }
-                                .padding(vertical = 10.dp, horizontal = 6.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                color = if (selected) PureBlack else GrayLight,
-                                fontSize = 13.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
                 }
+                SegmentedPillSelector(
+                    options = waveSideOptions,
+                    selected = scrollerSide,
+                    onSelect = onSelectScrollerSide
+                )
             }
 
             // Idle letter brightness
@@ -1534,43 +1513,18 @@ internal fun SystemBackupSubScreenContent(
                     fontSize = 12.sp
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val languageOptions = listOf(
+                val languageOptions = remember(strings) {
+                    listOf(
                         AppLanguage.SYSTEM to strings.languageSystem,
                         AppLanguage.DE to strings.languageGerman,
                         AppLanguage.EN to strings.languageEnglish
                     )
-                    for ((option, label) in languageOptions) {
-                        val selected = appLanguage == option
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (selected) PureWhite else DarkSurfaceVariant)
-                                .border(
-                                    1.dp,
-                                    if (selected) PureWhite else BorderDark,
-                                    RoundedCornerShape(8.dp)
-                                )
-                                .clickable { onSelectLanguage(option) }
-                                .padding(vertical = 10.dp, horizontal = 6.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                color = if (selected) PureBlack else GrayLight,
-                                fontSize = 13.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
                 }
+                SegmentedPillSelector(
+                    options = languageOptions,
+                    selected = appLanguage,
+                    onSelect = onSelectLanguage
+                )
             }
 
             HorizontalDivider(color = BorderDark, modifier = Modifier.padding(vertical = 12.dp))
@@ -1661,8 +1615,9 @@ internal fun SystemBackupSubScreenContent(
                         ),
                         shape = RoundedCornerShape(6.dp)
                     ) {
-                        Text(
-                            text = if (availableUpdate != null) {
+                        ProgressButtonContent(
+                            isLoading = updateUiState.isChecking,
+                            label = if (availableUpdate != null) {
                                 if (updateUiState.isApkDownloaded) {
                                     strings.updateInstallButton
                                 } else {
@@ -1671,10 +1626,8 @@ internal fun SystemBackupSubScreenContent(
                             } else {
                                 strings.updateCheckNowButton
                             },
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            softWrap = false
+                            spinnerColor = PureWhite,
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -1727,11 +1680,45 @@ internal fun SystemBackupSubScreenContent(
             )
 
             if (customIconsCount > 0) {
-                SettingItem(
-                    title = strings.resetNovaMappingsTitle,
-                    subtitle = strings.resetNovaMappingsSubtitle(customIconsCount),
-                    onClick = onClearCustomIcons
-                )
+                Spacer(modifier = Modifier.height(6.dp))
+                HoldToConfirmBox(
+                    onConfirmed = onClearCustomIcons,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(DarkSurfaceVariant, RoundedCornerShape(8.dp))
+                        .border(1.dp, BorderDark, RoundedCornerShape(8.dp))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = strings.resetNovaMappingsTitle,
+                                color = PureWhite,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = strings.resetNovaMappingsSubtitle(customIconsCount),
+                                color = GrayMedium,
+                                fontSize = 12.sp
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = strings.holdToConfirmHint,
+                            color = GrayMedium,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -2295,18 +2282,17 @@ private fun UsageStatsSubScreen(
                 if (waveUsageStats.totalCount > 0 || uiState.mostUsedApps.isNotEmpty()) {
                     item {
                         Spacer(modifier = Modifier.height(14.dp))
-                        Box(
+                        HoldToConfirmBox(
+                            onConfirmed = { viewModel.resetUsageStats() },
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(DarkSurfaceVariant)
+                                .background(DarkSurfaceVariant, RoundedCornerShape(8.dp))
                                 .border(1.dp, BorderDark, RoundedCornerShape(8.dp))
-                                .clickable { viewModel.resetUsageStats() }
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = strings.resetStatsButton,
+                                text = "${strings.resetStatsButton} · ${strings.holdToConfirmHint}",
                                 color = GrayLight,
-                                fontSize = 12.sp
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                             )
                         }
                         Spacer(modifier = Modifier.height(24.dp))
@@ -2413,7 +2399,7 @@ private fun SettingSwitchItem(
             Text(title, color = PureWhite, fontSize = 15.sp)
             Text(subtitle, color = GrayMedium, fontSize = 12.sp)
         }
-        Switch(
+        SquashSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
