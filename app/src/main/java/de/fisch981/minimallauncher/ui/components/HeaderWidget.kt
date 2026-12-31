@@ -125,15 +125,31 @@ fun HeaderWidget(
             }
         }
 
+        fun resolveBatteryIntent(batteryIntent: Intent?): Intent? {
+            if (batteryIntent?.action == Intent.ACTION_BATTERY_CHANGED) {
+                return batteryIntent
+            }
+            return runCatching {
+                ContextCompat.registerReceiver(
+                    context,
+                    null,
+                    IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+                    ContextCompat.RECEIVER_EXPORTED
+                )
+            }.getOrNull()
+        }
+
         fun refreshBattery(batteryIntent: Intent? = null) {
             if (!showBattery) return
-            val managerFallback = batteryManager
-                ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                ?.takeIf { it in 0..100 }
+            val resolvedIntent = resolveBatteryIntent(batteryIntent)
+            batteryPercent = HeaderFormatUtils.parseBatteryPercentOrNull(resolvedIntent)
+                ?: batteryManager
+                    ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                    ?.takeIf { it in 0..100 }
                 ?: batteryPercent
-            batteryPercent = HeaderFormatUtils.parseBatteryPercent(batteryIntent, managerFallback)
-            val chargingFallback = batteryManager?.isCharging ?: isCharging
-            isCharging = HeaderFormatUtils.parseIsCharging(batteryIntent, chargingFallback)
+            isCharging = HeaderFormatUtils.parseIsChargingOrNull(resolvedIntent)
+                ?: batteryManager?.isCharging
+                ?: isCharging
         }
 
         fun refreshNextAlarm(nowMillis: Long = System.currentTimeMillis()) {

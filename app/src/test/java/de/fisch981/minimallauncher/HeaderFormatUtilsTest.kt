@@ -51,4 +51,25 @@ class HeaderFormatUtilsTest {
         assertFalse(HeaderFormatUtils.parseIsCharging(null, fallbackIsCharging = false))
         assertTrue(HeaderFormatUtils.parseIsCharging(null, fallbackIsCharging = true))
     }
+
+    @Test
+    fun computeBatteryPercentOrNull_returnsNullForInvalidInputs() {
+        assertEquals(99, HeaderFormatUtils.computeBatteryPercentOrNull(level = 99, scale = 100))
+        assertEquals(50, HeaderFormatUtils.computeBatteryPercentOrNull(level = 1, scale = 2))
+        assertNull(HeaderFormatUtils.computeBatteryPercentOrNull(level = -1, scale = 100))
+        assertNull(HeaderFormatUtils.computeBatteryPercentOrNull(level = 50, scale = 0))
+        assertNull(HeaderFormatUtils.computeBatteryPercentOrNull(level = 50, scale = -10))
+        assertNull(HeaderFormatUtils.parseBatteryPercentOrNull(null))
+    }
+
+    @Test
+    fun computeIsChargingOrNull_returnsNullForUnknownStatus() {
+        assertEquals(true, HeaderFormatUtils.computeIsChargingOrNull(BatteryManager.BATTERY_STATUS_CHARGING))
+        assertEquals(false, HeaderFormatUtils.computeIsChargingOrNull(BatteryManager.BATTERY_STATUS_DISCHARGING))
+        assertEquals(false, HeaderFormatUtils.computeIsChargingOrNull(BatteryManager.BATTERY_STATUS_NOT_CHARGING))
+        assertEquals(false, HeaderFormatUtils.computeIsChargingOrNull(BatteryManager.BATTERY_STATUS_FULL))
+        assertNull(HeaderFormatUtils.computeIsChargingOrNull(-1))
+        assertNull(HeaderFormatUtils.computeIsChargingOrNull(BatteryManager.BATTERY_STATUS_UNKNOWN))
+        assertNull(HeaderFormatUtils.parseIsChargingOrNull(null))
+    }
 }

@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.10.1] - 2026-12-31
+
+### Deutsch
+- Akkustand im Header bei Rückkehr zum Launcher über sticky ACTION_BATTERY_CHANGED synchronisiert (verhindert Abweichung durch BATTERY_PROPERTY_CAPACITY) / Sync header battery level via sticky ACTION_BATTERY_CHANGED on resume (prevents divergence from BATTERY_PROPERTY_CAPACITY)
+
+### English
+- Akkustand im Header bei Rückkehr zum Launcher über sticky ACTION_BATTERY_CHANGED synchronisiert (verhindert Abweichung durch BATTERY_PROPERTY_CAPACITY) / Sync header battery level via sticky ACTION_BATTERY_CHANGED on resume (prevents divergence from BATTERY_PROPERTY_CAPACITY)
+
 ## [1.10.0] - 2026-12-26
 
 ### Deutsch

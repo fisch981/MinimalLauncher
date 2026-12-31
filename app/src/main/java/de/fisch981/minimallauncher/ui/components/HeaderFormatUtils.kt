@@ -20,37 +20,49 @@ internal object HeaderFormatUtils {
         return formatted.replace("..", ".").replace(Regex("\\s+"), " ").trim()
     }
 
-    fun parseBatteryPercent(intent: Intent?, fallbackPercent: Int): Int {
-        if (intent != null) {
-            val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-            val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-            return computeBatteryPercent(level, scale, fallbackPercent)
-        }
-        return fallbackPercent.coerceIn(0, 100)
+    fun parseBatteryPercentOrNull(intent: Intent?): Int? {
+        if (intent == null) return null
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        return computeBatteryPercentOrNull(level, scale)
     }
 
-    fun computeBatteryPercent(level: Int, scale: Int, fallbackPercent: Int): Int {
+    fun computeBatteryPercentOrNull(level: Int, scale: Int): Int? {
         if (level >= 0 && scale > 0) {
             return ((level * 100f) / scale).roundToInt().coerceIn(0, 100)
         }
-        return fallbackPercent.coerceIn(0, 100)
+        return null
     }
 
-    fun parseIsCharging(intent: Intent?, fallbackIsCharging: Boolean): Boolean {
-        if (intent != null) {
-            val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-            return computeIsCharging(status, fallbackIsCharging)
-        }
-        return fallbackIsCharging
+    fun parseBatteryPercent(intent: Intent?, fallbackPercent: Int): Int {
+        return parseBatteryPercentOrNull(intent) ?: fallbackPercent.coerceIn(0, 100)
     }
 
-    fun computeIsCharging(status: Int, fallbackIsCharging: Boolean): Boolean {
+    fun computeBatteryPercent(level: Int, scale: Int, fallbackPercent: Int): Int {
+        return computeBatteryPercentOrNull(level, scale) ?: fallbackPercent.coerceIn(0, 100)
+    }
+
+    fun parseIsChargingOrNull(intent: Intent?): Boolean? {
+        if (intent == null) return null
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        return computeIsChargingOrNull(status)
+    }
+
+    fun computeIsChargingOrNull(status: Int): Boolean? {
         return when (status) {
             BatteryManager.BATTERY_STATUS_CHARGING -> true
             BatteryManager.BATTERY_STATUS_DISCHARGING,
             BatteryManager.BATTERY_STATUS_NOT_CHARGING,
             BatteryManager.BATTERY_STATUS_FULL -> false
-            else -> fallbackIsCharging
+            else -> null
         }
+    }
+
+    fun parseIsCharging(intent: Intent?, fallbackIsCharging: Boolean): Boolean {
+        return parseIsChargingOrNull(intent) ?: fallbackIsCharging
+    }
+
+    fun computeIsCharging(status: Int, fallbackIsCharging: Boolean): Boolean {
+        return computeIsChargingOrNull(status) ?: fallbackIsCharging
     }
 }
